@@ -87,7 +87,11 @@ try {
 
     # 5. Run static syntax + XML validation + offline voice eval inside Odoo container
     Write-Log "[STEP 4/5] Running static checks & offline Egyptian Arabic voice eval..."
-    $step4Cmd = 'python3 -m compileall -q /mnt/extra-addons/daftar_sotak && python3 -c "import pathlib, xml.etree.ElementTree as ET; [ET.parse(f) for f in pathlib.Path("/mnt/extra-addons/daftar_sotak").rglob("*.xml")]" && python3 /eval/run_audio_eval.py --offline'
+    $step4Cmd = @'
+python3 -m compileall -q /mnt/extra-addons/daftar_sotak && \
+python3 -c "import pathlib, xml.etree.ElementTree as ET; [ET.parse(f) for f in pathlib.Path('/mnt/extra-addons/daftar_sotak').rglob('*.xml')]" && \
+python3 /eval/run_audio_eval.py --offline
+'@
     $evalOut = & docker compose run --rm -T --no-deps -v "${PSScriptRoot}/eval:/eval:ro" odoo bash -lc $step4Cmd 2>&1 | Out-String
     Write-Host $evalOut
     [System.IO.File]::AppendAllText($LogFile, $evalOut, $Utf8NoBom)
@@ -99,11 +103,17 @@ try {
     Write-Log "[STEP 5/5] Running Odoo 19 test suite (--test-tags=/daftar_sotak --with-demo)..."
     $odooCmd = @(
         "compose", "run", "--rm", "-T",
+        "-e", "HOST=db",
+        "-e", "PORT=5432",
+        "-e", "USER=$PgUser",
+        "-e", "PASSWORD=$PgPass",
+        "-e", "PGHOST=db",
+        "-e", "PGPORT=5432",
+        "-e", "PGUSER=$PgUser",
+        "-e", "PGPASSWORD=$PgPass",
         "-e", "GEMINI_API_KEY=",
         "odoo",
         "odoo", "-c", "/etc/odoo/odoo.conf",
-        "--db_host=db", "--db_port=5432",
-        "--db_user=$PgUser", "--db_password=$PgPass",
         "-d", $TestDb,
         "-i", "daftar_sotak",
         "--with-demo",

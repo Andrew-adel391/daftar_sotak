@@ -5,8 +5,8 @@
 **Pre-Demo Setup:**
 - App running at `http://localhost:8069/daftar/login` with demo data loaded (`[DEMO / بيانات تجريبية]` banner visible).
 - Two browser profiles/incognito windows ready:
-  - Window A: **Farmer** (`demo_farmer_1` / `demo_farmer_1`)
-  - Window B: **Veterinarian** (`demo_vet_1` / `demo_vet_1`)
+  - Window A: **Farmer** (`farmer1@daftar.demo` / `demo1234`)
+  - Window B: **Veterinarian** (`vet1@daftar.demo` / `demo1234`)
 
 ---
 
@@ -15,7 +15,7 @@
 - **Say:** *"Poultry farmers track mortality, feed, water, and temperature on paper notebooks inside noisy houses—so vets arrive blind. Daftar Sotak is a voice-first Arabic ledger on Odoo 19 + pgvector + Gemini that saves the farmer's time while enforcing non-negotiable clinical safety: no diagnoses, no drugs or doses for farmers, and zero guessing."*
 
 ## 0:25 – 1:15 | Farmer Voice Entry, Never-Guess Review & Deterministic Alerts (Window A)
-1. Log in as `demo_farmer_1` → `/daftar/dashboard`. Point out live bird KPIs, active flocks, and `/daftar/farms` spoken Arabic house aliases.
+1. Log in as `farmer1@daftar.demo` → `/daftar/dashboard`. Point out live bird KPIs, active flocks, and `/daftar/farms` spoken Arabic house aliases.
 2. Tap **🎙️ تسجيل يومي جديد** (`/daftar/voice-entry`).
 3. Record (or paste transcript if testing without mic/API key):
    > **«النهاردة في عنبر واحد النافق 18 والعلف 6 شكاير والحرارة 35»**
@@ -29,7 +29,7 @@
 
 ## 1:15 – 1:55 | RBAC Isolation & Vet Pre-Visit Brief (Window A → Window B)
 1. In **Window A (Farmer)**, attempt to open `/daftar/vet-brief` → **403 Forbidden** (hard role barrier).
-2. Switch to **Window B (Veterinarian `demo_vet_1`)** → open `/daftar/vet-brief` → click the active flock (`/daftar/vet-brief/flock/<id>?window=7`).
+2. Switch to **Window B (Veterinarian `vet1@daftar.demo`)** → open `/daftar/vet-brief` → click the active flock (`/daftar/vet-brief/flock/<id>?window=7`).
 3. **Highlight all 4 Vet Brief sections:**
    - **Confirmed DB KPIs** (no LLM math).
    - **7 / 14 / 30-day directional trends** + daily table.

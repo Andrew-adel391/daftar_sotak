@@ -111,7 +111,7 @@
 
                     <div class="ds-field">
                         <label for="login">اسم المستخدم</label>
-                        <input id="login" name="login" type="text" required="required" autocomplete="username" t-att-value="login" placeholder="مثال: demo_farmer_1"/>
+                        <input id="login" name="login" type="text" required="required" autocomplete="username" t-att-value="login" placeholder="مثال: farmer1@daftar.demo"/>
                     </div>
 
                     <div class="ds-field">

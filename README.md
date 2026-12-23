@@ -152,8 +152,9 @@ Open **`http://localhost:8069/daftar/login`** in your browser:
 
 | Role | Username | Password |
 | :--- | :--- | :--- |
-| **Demo Farmer** | `demo_farmer_1` | `demo_farmer_1` |
-| **Demo Veterinarian** | `demo_vet_1` | `demo_vet_1` |
+| **Demo Farmer 1** | `farmer1@daftar.demo` | `demo1234` |
+| **Demo Farmer 2** | `farmer2@daftar.demo` | `demo1234` |
+| **Demo Veterinarian** | `vet1@daftar.demo` | `demo1234` |
 
 *(All demo farms, flocks, and logs are explicitly labeled as synthetic demo data.)*
 
@@ -188,7 +189,7 @@ Builds the Odoo 19 image, starts `pgvector`, recreates a clean `daftar_sotak_tes
 docker compose build odoo
 docker compose up -d db
 docker compose run --rm -e GEMINI_API_KEY="" odoo odoo \
-  -c /etc/odoo/odoo.conf --db_host=db --db_port=5432 \
+  -c /etc/odoo/odoo.conf \
   -d daftar_sotak_test -i daftar_sotak --with-demo \
   --test-tags=/daftar_sotak --stop-after-init --log-level=test
 ```

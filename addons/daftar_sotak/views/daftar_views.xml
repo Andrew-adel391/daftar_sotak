@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Farms -->
+    <record id="view_daftar_farm_list" model="ir.ui.view">
+        <field name="name">daftar.farm.list</field>
+        <field name="model">daftar.farm</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="governorate"/>
+                <field name="owner_id"/>
+                <field name="bag_weight_kg"/>
+                <field name="house_count"/>
+                <field name="is_demo_data"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_farm_form" model="ir.ui.view">
+        <field name="name">daftar.farm.form</field>
+        <field name="model">daftar.farm</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="governorate"/>
+                            <field name="bag_weight_kg"/>
+                        </group>
+                        <group>
+                            <field name="owner_id"/>
+                            <field name="vet_ids" widget="many2many_tags"/>
+                            <field name="is_demo_data"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Houses / العنابر">
+                            <field name="house_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="capacity"/>
+                                    <field name="spoken_aliases"/>
+                                    <field name="active_flock_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Flocks -->
+    <record id="view_daftar_flock_list" model="ir.ui.view">
+        <field name="name">daftar.flock.list</field>
+        <field name="model">daftar.flock</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="farm_id"/>
+                <field name="house_id"/>
+                <field name="start_date"/>
+                <field name="age_days"/>
+                <field name="initial_bird_count"/>
+                <field name="total_confirmed_mortality"/>
+                <field name="current_bird_count"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_flock_form" model="ir.ui.view">
+        <field name="name">daftar.flock.form</field>
+        <field name="model">daftar.flock</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="house_id"/>
+                            <field name="farm_id"/>
+                            <field name="breed"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="age_days"/>
+                            <field name="initial_bird_count"/>
+                            <field name="total_confirmed_mortality"/>
+                            <field name="current_bird_count"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Daily Logs -->
+    <record id="view_daftar_daily_log_list" model="ir.ui.view">
+        <field name="name">daftar.daily.log.list</field>
+        <field name="model">daftar.daily.log</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="entry_date"/>
+                <field name="farm_id"/>
+                <field name="house_id"/>
+                <field name="flock_id"/>
+                <field name="flock_age_days"/>
+                <field name="mortality"/>
+                <field name="feed_kg_normalized"/>
+                <field name="water_liters"/>
+                <field name="temperature_c"/>
+                <field name="entry_source"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_daily_log_form" model="ir.ui.view">
+        <field name="name">daftar.daily.log.form</field>
+        <field name="model">daftar.daily.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Entry / تأكيد" class="btn-primary" invisible="state != 'draft' and state != 'pending_review'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Flock &amp; Date">
+                            <field name="flock_id"/>
+                            <field name="farm_id"/>
+                            <field name="house_id"/>
+                            <field name="entry_date"/>
+                            <field name="flock_age_days"/>
+                            <field name="entry_source"/>
+                        </group>
+                        <group string="Metrics">
+                            <field name="mortality_provided"/>
+                            <field name="mortality"/>
+                            <field name="feed_provided"/>
+                            <field name="feed_qty"/>
+                            <field name="feed_unit"/>
+                            <field name="feed_kg_normalized"/>
+                            <field name="water_provided"/>
+                            <field name="water_liters"/>
+                            <field name="temperature_provided"/>
+                            <field name="temperature_c"/>
+                        </group>
+                    </group>
+                    <group string="Audit &amp; Voice">
+                        <field name="last_edit_reason"/>
+                        <field name="confirmed_by"/>
+                        <field name="confirmed_at"/>
+                        <field name="extraction_status"/>
+                        <field name="transcript_ar"/>
+                        <field name="notes"/>
+                    </group>
+                    <notebook>
+                        <page string="Audit Trail / سجل التدقيق">
+                            <field name="audit_ids">
+                                <list>
+                                    <field name="changed_at"/>
+                                    <field name="changed_by"/>
+                                    <field name="reason"/>
+                                    <field name="changed_fields"/>
+                                    <field name="old_values_json"/>
+                                    <field name="new_values_json"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Age-Based Temperature Thresholds -->
+    <record id="view_daftar_temp_threshold_list" model="ir.ui.view">
+        <field name="name">daftar.temp.threshold.list</field>
+        <field name="model">daftar.temp.threshold</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="farm_id"/>
+                <field name="age_min_days"/>
+                <field name="age_max_days"/>
+                <field name="min_temp_c"/>
+                <field name="max_temp_c"/>
+                <field name="is_unvalidated_example"/>
+                <field name="approved_by_vet_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_temp_threshold_form" model="ir.ui.view">
+        <field name="name">daftar.temp.threshold.form</field>
+        <field name="model">daftar.temp.threshold</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_vet_approve" type="object" string="Vet Approve Threshold / اعتماد الطبيب" class="btn-primary" invisible="not is_unvalidated_example"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not is_unvalidated_example">
+                        <field name="clinical_disclaimer" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="farm_id"/>
+                            <field name="age_min_days"/>
+                            <field name="age_max_days"/>
+                        </group>
+                        <group>
+                            <field name="min_temp_c"/>
+                            <field name="max_temp_c"/>
+                            <field name="critical_margin_c"/>
+                            <field name="is_unvalidated_example"/>
+                            <field name="approved_by_vet_id"/>
+                            <field name="approved_at"/>
+                        </group>
+                    </group>
+                    <field name="notes"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Alert Rules -->
+    <record id="view_daftar_alert_rule_list" model="ir.ui.view">
+        <field name="name">daftar.alert.rule.config.list</field>
+        <field name="model">daftar.alert.rule.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="farm_id"/>
+                <field name="rule_code"/>
+                <field name="threshold_value"/>
+                <field name="comparison_window_days"/>
+                <field name="severity"/>
+                <field name="is_unvalidated_example"/>
+                <field name="approved_by_vet_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Alerts -->
+    <record id="view_daftar_alert_list" model="ir.ui.view">
+        <field name="name">daftar.alert.list</field>
+        <field name="model">daftar.alert</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="create_date"/>
+                <field name="farm_id"/>
+                <field name="flock_id"/>
+                <field name="title_ar"/>
+                <field name="severity"/>
+                <field name="state"/>
+                <field name="measured_value"/>
+                <field name="expected_or_baseline_value"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vet Briefs -->
+    <record id="view_daftar_vet_brief_list" model="ir.ui.view">
+        <field name="name">daftar.vet.brief.list</field>
+        <field name="model">daftar.vet.brief</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="farm_id"/>
+                <field name="flock_id"/>
+                <field name="window_days"/>
+                <field name="generated_at"/>
+                <field name="generated_by"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_vet_brief_form" model="ir.ui.view">
+        <field name="name">daftar.vet.brief.form</field>
+        <field name="model">daftar.vet.brief</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_refresh_brief" type="object" string="Refresh Brief from DB / تحديث من قاعدة البيانات" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert">
+                        <field name="safety_notice_ar" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="flock_id"/>
+                            <field name="farm_id"/>
+                            <field name="house_id"/>
+                        </group>
+                        <group>
+                            <field name="window_days"/>
+                            <field name="generated_at"/>
+                            <field name="generated_by"/>
+                        </group>
+                    </group>
+                    <group string="Operational Summary / الملخص التشغيلي">
+                        <field name="operational_summary_ar" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Open Alerts / التنبيهات المفتوحة">
+                            <field name="open_alert_ids"/>
+                        </page>
+                        <page string="Recent Logs &amp; Audio / السجلات الأخيرة">
+                            <field name="recent_log_ids"/>
+                        </page>
+                        <page string="DB Metrics JSON">
+                            <field name="metrics_json" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Knowledge Base -->
+    <record id="view_daftar_kb_doc_list" model="ir.ui.view">
+        <field name="name">daftar.kb.document.list</field>
+        <field name="model">daftar.kb.document</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="title"/>
+                <field name="doc_type"/>
+                <field name="scope"/>
+                <field name="farm_id"/>
+                <field name="is_vet_approved"/>
+                <field name="index_status"/>
+                <field name="page_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_kb_doc_form" model="ir.ui.view">
+        <field name="name">daftar.kb.document.form</field>
+        <field name="model">daftar.kb.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_index_document" type="object" string="Index Document / فهرسة المستند" class="btn-secondary"/>
+                    <button name="action_vet_approve_document" type="object" string="Vet Approve Document / اعتماد المستند" class="btn-primary" invisible="is_vet_approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="title"/>
+                            <field name="doc_type"/>
+                            <field name="scope"/>
+                            <field name="farm_id" invisible="scope == 'global'"/>
+                            <field name="file_attachment_id"/>
+                        </group>
+                        <group>
+                            <field name="uploaded_by"/>
+                            <field name="is_vet_approved"/>
+                            <field name="approved_by_vet_id"/>
+                            <field name="index_status"/>
+                            <field name="page_count"/>
+                        </group>
+                    </group>
+                    <field name="index_error" readonly="1" invisible="not index_error"/>
+                    <notebook>
+                        <page string="Indexed Chunks / المقاطع المفهرسة">
+                            <field name="chunk_ids">
+                                <list>
+                                    <field name="page_number"/>
+                                    <field name="chunk_index"/>
+                                    <field name="token_count"/>
+                                    <field name="content"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Direct Text Source / نص مباشر">
+                            <field name="raw_text_content" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Knowledge Base Query Audit Logs -->
+    <record id="view_daftar_kb_query_log_list" model="ir.ui.view">
+        <field name="name">daftar.kb.query.log.list</field>
+        <field name="model">daftar.kb.query.log</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="user_role"/>
+                <field name="source_type"/>
+                <field name="answered_from_kb"/>
+                <field name="safety_refusal_triggered"/>
+                <field name="quoted_drug_info_shown"/>
+                <field name="question"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_daftar_kb_query_log_form" model="ir.ui.view">
+        <field name="name">daftar.kb.query.log.form</field>
+        <field name="model">daftar.kb.query.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="user_role"/>
+                            <field name="farm_id"/>
+                            <field name="source_type"/>
+                        </group>
+                        <group>
+                            <field name="answered_from_kb"/>
+                            <field name="safety_refusal_triggered"/>
+                            <field name="quoted_drug_info_shown"/>
+                        </group>
+                    </group>
+                    <group string="Question &amp; Answer">
+                        <field name="question"/>
+                        <field name="answer"/>
+                        <field name="citations_json"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_daftar_farm" model="ir.actions.act_window">
+        <field name="name">Farms / المزارع</field>
+        <field name="res_model">daftar.farm</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_flock" model="ir.actions.act_window">
+        <field name="name">Flocks / الدورات</field>
+        <field name="res_model">daftar.flock</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_daily_log" model="ir.actions.act_window">
+        <field name="name">Daily Logs / السجلات اليومية</field>
+        <field name="res_model">daftar.daily.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_temp_threshold" model="ir.actions.act_window">
+        <field name="name">Age Temperature Limits / حدود الحرارة بالعمر</field>
+        <field name="res_model">daftar.temp.threshold</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_alert_rule" model="ir.actions.act_window">
+        <field name="name">Alert Rules / قواعد التنبيه</field>
+        <field name="res_model">daftar.alert.rule.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_alert" model="ir.actions.act_window">
+        <field name="name">Alerts / التنبيهات</field>
+        <field name="res_model">daftar.alert</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_vet_brief" model="ir.actions.act_window">
+        <field name="name">Vet Briefs / الملخصات البيطرية</field>
+        <field name="res_model">daftar.vet.brief</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_daftar_kb_doc" model="ir.actions.act_window">
+        <field name="name">Knowledge Base / قاعدة المعرفة</field>
+        <field name="res_model">daftar.kb.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_daftar_kb_query_log" model="ir.actions.act_window">
+        <field name="name">KB Query Audit Logs / سجل استعلامات المعرفة</field>
+        <field name="res_model">daftar.kb.query.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

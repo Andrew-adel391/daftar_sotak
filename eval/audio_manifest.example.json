@@ -1,0 +1,33 @@
+{
+  "houses": [
+    {
+      "id": 1,
+      "name": "عنبر 1 (البحري)",
+      "code": "H1",
+      "spoken_aliases": "عنبر واحد, العنبر البحري, الأول"
+    },
+    {
+      "id": 2,
+      "name": "عنبر 2 (القبلي)",
+      "code": "H2",
+      "spoken_aliases": "عنبر اتنين, العنبر القبلي, التاني"
+    }
+  ],
+  "cases": [
+    {
+      "id": "real_audio_01",
+      "audio_file": "audio/sample_01.m4a",
+      "mime_type": "audio/mp4",
+      "description": "Replace with your real Egyptian Arabic recording and expected ground-truth values",
+      "expected": {
+        "mortality": 12,
+        "feed_qty": 15.0,
+        "feed_unit": "bag",
+        "water_liters": 1400.0,
+        "temperature_c": 26.5,
+        "missing_fields": [],
+        "expected_house_id": 1
+      }
+    }
+  ]
+}

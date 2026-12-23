@@ -1,0 +1,77 @@
+name: Daftar Sotak CI
+
+on:
+  push:
+    branches: [main, develop, "stage-*", "part-*"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  static-checks:
+    name: Python Syntax, XML/CSV Validation & Offline Text Eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Compile Python files, validate XML/CSV, and run offline text eval
+        run: |
+          python -m compileall -q addons/daftar_sotak
+          python -c "
+          import pathlib, xml.etree.ElementTree as ET, csv
+          for xml_file in pathlib.Path('addons/daftar_sotak').rglob('*.xml'):
+              ET.parse(xml_file)
+              print('XML OK:', xml_file)
+          for csv_file in pathlib.Path('addons/daftar_sotak').rglob('*.csv'):
+              with open(csv_file, encoding='utf-8') as f:
+                  rows = list(csv.reader(f))
+                  assert len(rows) > 1, f'Empty CSV: {csv_file}'
+              print('CSV OK:', csv_file)
+          "
+          python eval/run_audio_eval.py --offline
+
+  odoo-tests:
+    name: Odoo 19 Module Install & Unit Tests
+    runs-on: ubuntu-latest
+    needs: static-checks
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: daftar_sotak_test
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U odoo -d daftar_sotak_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Odoo 19 image with dependencies
+        run: docker build -t daftar-sotak-test:latest .
+      - name: Run Odoo 19 install + daftar_sotak test suite
+        run: |
+          docker run --rm --network host \
+            -v "$PWD/addons:/mnt/extra-addons" \
+            -e GEMINI_API_KEY="" \
+            -e GEMINI_EMBEDDING_MODEL=gemini-embedding-2 \
+            -e GEMINI_EMBEDDING_DIM=1536 \
+            daftar-sotak-test:latest \
+            odoo \
+            --db_host=127.0.0.1 \
+            --db_port=5432 \
+            --db_user=odoo \
+            --db_password=odoo \
+            -d daftar_sotak_test \
+            -i daftar_sotak \
+            --with-demo \
+            --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+            --test-tags=/daftar_sotak \
+            --stop-after-init \
+            --log-level=test

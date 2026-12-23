@@ -1,0 +1,1457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Base Mobile-First Arabic RTL Layout Shell -->
+    <template id="layout_daftar" name="Daftar Sotak Mobile RTL Layout">
+        <t t-call="web.layout">
+            <t t-set="html_data" t-value="{'lang': 'ar', 'dir': 'rtl'}"/>
+            <t t-set="head">
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+                <title><t t-esc="page_title or 'دفتر بصوتك | Daftar Sotak'"/></title>
+                <link rel="stylesheet" href="/daftar_sotak/static/src/css/daftar_mobile.css"/>
+            </t>
+            <div class="ds-app" dir="rtl">
+                <header class="ds-topbar">
+                    <div class="ds-topbar-inner">
+                        <a t-att-href="'/daftar/dashboard' if request.session.uid else '/daftar/about'" class="ds-brand">
+                            <span class="ds-brand-icon" aria-hidden="true">🎙️</span>
+                            <span class="ds-brand-text">دفتر بصوتك</span>
+                        </a>
+                        <div class="ds-user-actions" t-if="request.session.uid">
+                            <span class="ds-user-badge">
+                                <t t-esc="current_user.name"/>
+                                <t t-if="is_vet_or_admin"> • طبيب/إدارة</t>
+                            </span>
+                            <a href="/daftar/logout" class="ds-logout-link">خروج</a>
+                        </div>
+                        <div class="ds-user-actions" t-else="">
+                            <a href="/daftar/how-it-works" class="ds-logout-link">كيف يعمل</a>
+                            <a href="/daftar/login" class="ds-logout-link">دخول</a>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="ds-main">
+                    <div class="ds-banner ds-banner-demo" t-if="has_demo_data">
+                        <strong>بيانات تجريبية (DEMO):</strong>
+                        تحتوي القاعدة الحالية على سجلات وحدود تجريبية للمعاينة فقط.
+                    </div>
+
+                    <t t-out="0"/>
+
+                    <footer class="ds-footer">
+                        <div class="ds-footer-links">
+                            <a href="/daftar/about">عن دفتر بصوتك</a>
+                            <span>•</span>
+                            <a href="/daftar/how-it-works">كيف يعمل</a>
+                            <span>•</span>
+                            <a href="/daftar/contact">تواصل معنا</a>
+                            <t t-if="request.session.uid">
+                                <span>•</span>
+                                <a href="/daftar/farms">المزارع</a>
+                            </t>
+                        </div>
+                        <p class="ds-footer-note">
+                            أداة تسجيل يومي وفرز تنبيهات للدواجن — لا يقدم النظام تشخيصاً طبياً أو وصفات علاجية.
+                        </p>
+                    </footer>
+                </main>
+
+                <nav class="ds-bottom-nav" t-if="request.session.uid" aria-label="التنقل الرئيسي">
+                    <a href="/daftar/dashboard" t-attf-class="ds-nav-item #{'is-active' if active_tab == 'dashboard' else ''}">
+                        <span class="ds-nav-icon">🏠</span>
+                        <span>الرئيسية</span>
+                    </a>
+                    <a href="/daftar/farms" t-attf-class="ds-nav-item #{'is-active' if active_tab == 'farms' else ''}">
+                        <span class="ds-nav-icon">🏭</span>
+                        <span>المزارع</span>
+                    </a>
+                    <a href="/daftar/voice-entry" t-attf-class="ds-nav-item ds-nav-primary #{'is-active' if active_tab == 'voice' else ''}">
+                        <span class="ds-nav-icon">🎙️</span>
+                        <span>سجّل</span>
+                    </a>
+                    <a href="/daftar/alerts" t-attf-class="ds-nav-item #{'is-active' if active_tab == 'alerts' else ''}">
+                        <span class="ds-nav-icon">🔔</span>
+                        <span>
+                            تنبيهات
+                            <span class="ds-badge-pill" t-if="open_alerts_count &gt; 0" t-esc="open_alerts_count"/>
+                        </span>
+                    </a>
+                    <a t-if="is_vet_or_admin" href="/daftar/vet-brief" t-attf-class="ds-nav-item #{'is-active' if active_tab == 'vet_brief' else ''}">
+                        <span class="ds-nav-icon">📋</span>
+                        <span>الزيارة</span>
+                    </a>
+                    <a href="/daftar/kb" t-attf-class="ds-nav-item #{'is-active' if active_tab == 'kb' else ''}">
+                        <span class="ds-nav-icon">📚</span>
+                        <span>المستندات</span>
+                    </a>
+                </nav>
+            </div>
+        </t>
+    </template>
+
+    <!-- Login Page (/daftar/login) -->
+    <template id="page_login" name="Daftar Login Page">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'تسجيل الدخول - دفتر بصوتك'"/>
+            <section class="ds-auth-card">
+                <div class="ds-auth-header">
+                    <div class="ds-auth-logo">🎙️</div>
+                    <h1>دفتر بصوتك</h1>
+                    <p>سجل العنبر اليومي بالصوت — سريع، واضح، وتحت مراجعتك</p>
+                </div>
+
+                <div class="ds-alert-box ds-alert-danger" t-if="error_msg">
+                    <t t-esc="error_msg"/>
+                </div>
+
+                <form method="post" action="/daftar/login" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect"/>
+
+                    <div class="ds-field">
+                        <label for="login">اسم المستخدم</label>
+                        <input id="login" name="login" type="text" required="required" autocomplete="username" t-att-value="login" placeholder="مثال: demo_farmer_1"/>
+                    </div>
+
+                    <div class="ds-field">
+                        <label for="password">كلمة المرور</label>
+                        <input id="password" name="password" type="password" required="required" autocomplete="current-password" placeholder="أدخل كلمة المرور"/>
+                    </div>
+
+                    <button type="submit" class="ds-btn ds-btn-primary ds-btn-block">دخول</button>
+                </form>
+
+                <p class="ds-safety-footnote">
+                    دفتر بصوتك أداة لتسجيل بيانات المزرعة وفرز التنبيهات فقط، ولا يقدم تشخيصاً طبياً أو وصفات دوائية.
+                </p>
+            </section>
+        </t>
+    </template>
+
+    <!-- Dashboard Page (/daftar/dashboard) -->
+    <template id="page_dashboard" name="Daftar Dashboard">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'لوحة المتابعة - دفتر بصوتك'"/>
+
+            <div class="ds-alert-box ds-alert-success" t-if="banner_msg">
+                <t t-esc="banner_msg"/>
+            </div>
+
+            <section class="ds-hero-cta">
+                <div>
+                    <h1>أهلاً بك، <t t-esc="current_user.name"/></h1>
+                    <p class="ds-muted">تاريخ اليوم: <t t-esc="today"/></p>
+                </div>
+                <a href="/daftar/voice-entry" class="ds-btn ds-btn-primary ds-btn-lg">
+                    🎙️ تسجيل يومي جديد
+                </a>
+            </section>
+
+            <section class="ds-kpi-grid">
+                <div class="ds-kpi-card">
+                    <span class="ds-kpi-label">إجمالي الطيور الحية</span>
+                    <strong class="ds-kpi-value" t-esc="total_live_birds"/>
+                </div>
+                <div class="ds-kpi-card">
+                    <span class="ds-kpi-label">إجمالي النافق المؤكد</span>
+                    <strong class="ds-kpi-value" t-esc="total_mortality"/>
+                </div>
+                <div class="ds-kpi-card">
+                    <span class="ds-kpi-label">تنبيهات مفتوحة</span>
+                    <strong t-attf-class="ds-kpi-value #{'ds-text-danger' if critical_alerts_count &gt; 0 else ''}" t-esc="open_alerts_count"/>
+                </div>
+            </section>
+
+            <section class="ds-section" t-if="pending_logs">
+                <h2 class="ds-section-title">سجلات بانتظار المراجعة والتأكيد</h2>
+                <div class="ds-card-list">
+                    <t t-foreach="pending_logs" t-as="plog">
+                        <div class="ds-card ds-card-warning">
+                            <div class="ds-card-row">
+                                <div>
+                                    <strong><t t-esc="plog.flock_id.name"/></strong>
+                                    <div class="ds-muted"><t t-esc="plog.house_id.name"/> • <t t-esc="plog.entry_date"/></div>
+                                </div>
+                                <a t-attf-href="/daftar/entries/#{plog.id}/review" class="ds-btn ds-btn-sm ds-btn-primary">
+                                    مراجعة وتأكيد
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+
+            <section class="ds-section">
+                <div class="ds-section-header">
+                    <h2 class="ds-section-title">الدورات النشطة</h2>
+                    <a href="/daftar/farms" class="ds-link">المزارع والعنابر</a>
+                </div>
+                <div class="ds-card-list" t-if="flocks">
+                    <t t-foreach="flocks" t-as="flock">
+                        <div class="ds-card">
+                            <div class="ds-card-row">
+                                <div>
+                                    <strong><t t-esc="flock.name"/></strong>
+                                    <div class="ds-muted">
+                                        <t t-esc="flock.farm_id.name"/> — <t t-esc="flock.house_id.name"/>
+                                    </div>
+                                </div>
+                                <span t-if="flock.id in today_logged_flock_ids" class="ds-pill ds-pill-success">تم تسجيل اليوم</span>
+                                <span t-else="" class="ds-pill ds-pill-muted">لم يُسجل اليوم</span>
+                            </div>
+                            <div class="ds-metrics-row">
+                                <div><span class="ds-muted">العمر:</span> <strong><t t-esc="flock.age_days"/> يوم</strong></div>
+                                <div><span class="ds-muted">الحي:</span> <strong><t t-esc="flock.current_bird_count"/></strong></div>
+                                <div><span class="ds-muted">النافق:</span> <strong><t t-esc="flock.total_confirmed_mortality"/></strong></div>
+                            </div>
+                            <div class="ds-card-actions">
+                                <a t-attf-href="/daftar/voice-entry?flock_id=#{flock.id}" class="ds-btn ds-btn-sm ds-btn-outline">
+                                    🎙️ سجل لهذا العنبر
+                                </a>
+                                <a t-attf-href="/daftar/flocks/#{flock.id}" class="ds-btn ds-btn-sm ds-btn-outline">
+                                    📊 تفاصيل الدورة
+                                </a>
+                                <a t-if="is_vet_or_admin" t-attf-href="/daftar/vet-brief/flock/#{flock.id}" class="ds-btn ds-btn-sm ds-btn-primary">
+                                    📋 ملخص الزيارة
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد دورات نشطة حالياً لحسابك.
+                </div>
+            </section>
+
+            <section class="ds-section" t-if="recent_alerts">
+                <div class="ds-section-header">
+                    <h2 class="ds-section-title">أحدث التنبيهات</h2>
+                    <a href="/daftar/alerts" class="ds-link">عرض الكل</a>
+                </div>
+                <div class="ds-card-list">
+                    <t t-foreach="recent_alerts" t-as="al">
+                        <div t-attf-class="ds-card ds-severity-#{al.severity}">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="al.title_ar"/></strong>
+                                <span t-attf-class="ds-pill ds-pill-#{al.severity}">
+                                    <t t-if="al.severity == 'critical'">حرج</t>
+                                    <t t-elif="al.severity == 'warning'">تحذير</t>
+                                    <t t-else="">معلومة</t>
+                                </span>
+                            </div>
+                            <p class="ds-small"><t t-esc="al.details_ar"/></p>
+                            <div class="ds-muted ds-small">
+                                <t t-esc="al.house_id.name"/> • <t t-esc="al.flock_id.name"/>
+                                <span t-if="al.is_from_unvalidated_rule"> • حد تجريبي غير معتمد</span>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+
+            <section class="ds-section" t-if="recent_logs">
+                <h2 class="ds-section-title">آخر السجلات المؤكدة</h2>
+                <div class="ds-card-list">
+                    <t t-foreach="recent_logs" t-as="rlog">
+                        <div class="ds-card">
+                            <div class="ds-card-row">
+                                <div>
+                                    <strong><t t-esc="rlog.house_id.name"/> — <t t-esc="rlog.entry_date"/></strong>
+                                    <div class="ds-muted ds-small">عمر <t t-esc="rlog.flock_age_days"/> يوم</div>
+                                </div>
+                                <a t-attf-href="/daftar/entries/#{rlog.id}/review" class="ds-link ds-small">تفاصيل</a>
+                            </div>
+                            <div class="ds-metrics-row ds-small">
+                                <div>نافق: <strong><t t-esc="rlog.mortality if rlog.mortality_provided else '—'"/></strong></div>
+                                <div>علف: <strong><t t-esc="round(rlog.feed_kg_normalized, 1) if rlog.feed_provided else '—'"/> كجم</strong></div>
+                                <div>مياه: <strong><t t-esc="round(rlog.water_liters, 1) if rlog.water_provided else '—'"/> لتر</strong></div>
+                                <div>حرارة: <strong><t t-esc="round(rlog.temperature_c, 1) if rlog.temperature_provided else '—'"/>°م</strong></div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Voice Entry Page (/daftar/voice-entry) -->
+    <template id="page_voice_entry" name="Daftar Voice Entry">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'تسجيل يومي بالصوت - دفتر بصوتك'"/>
+
+            <div class="ds-alert-box ds-alert-danger" t-if="error_msg">
+                <t t-esc="error_msg"/>
+            </div>
+
+            <section class="ds-card">
+                <h1>تسجيل يومي بصوتك</h1>
+                <p class="ds-muted">
+                    اضغط على الميكروفون وتكلم بالعامية المصرية عن النافق، العلف، المياه، وحرارة العنبر.
+                    سيتم عرض القيم للمراجعة قبل الحفظ النهائي.
+                </p>
+
+                <form id="ds-voice-form" method="post" action="/daftar/voice-entry/submit" enctype="multipart/form-data" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" id="ds-entry-mode" name="entry_mode" value="voice"/>
+
+                    <div class="ds-field">
+                        <label for="flock_id">الدورة / العنبر</label>
+                        <select id="flock_id" name="flock_id" required="required">
+                            <t t-foreach="flocks" t-as="fl">
+                                <option t-att-value="fl.id" t-att-selected="'selected' if fl.id == selected_flock_id else None">
+                                    <t t-esc="fl.house_id.name"/> — <t t-esc="fl.name"/> (عمر <t t-esc="fl.age_days"/> يوم)
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <div class="ds-field">
+                        <label for="entry_date">تاريخ السجل</label>
+                        <input id="entry_date" name="entry_date" type="date" t-att-value="today" required="required"/>
+                    </div>
+
+                    <div class="ds-recorder-box">
+                        <button type="button" id="ds-record-btn" class="ds-mic-btn" aria-label="ابدأ التسجيل الصوتي">
+                            🎙️ ابدأ التسجيل
+                        </button>
+                        <div id="ds-record-status" class="ds-record-status">جاهز للتسجيل الصوتي</div>
+                        <audio id="ds-audio-preview" controls="controls" class="ds-audio-player" style="display:none;"></audio>
+                    </div>
+
+                    <div class="ds-field">
+                        <label for="audio_file">أو ارفع ملفاً صوتياً من الهاتف (اختياري)</label>
+                        <input id="audio_file" name="audio_file" type="file" accept="audio/*"/>
+                    </div>
+
+                    <div class="ds-field">
+                        <label for="transcript_text">أو اكتب الملاحظة الصوتية نصياً (اختياري)</label>
+                        <textarea id="transcript_text" name="transcript_text" rows="3" placeholder="مثال: النهاردة في عنبر واحد النافق 12 والعلف 15 شيكارة والمية 1400 لتر والحرارة 26 درجة"></textarea>
+                    </div>
+
+                    <div class="ds-actions-stack">
+                        <button type="submit" id="ds-submit-voice" class="ds-btn ds-btn-primary ds-btn-block ds-btn-lg">
+                            تحليل والانتقال للمراجعة
+                        </button>
+                        <button type="button" id="ds-manual-btn" class="ds-btn ds-btn-outline ds-btn-block">
+                            إدخال يدوي مباشر بدون صوت
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <script src="/daftar_sotak/static/src/js/voice_recorder.js"></script>
+        </t>
+    </template>
+
+    <!-- Review & Confirm Page (/daftar/entries/<id>/review) -->
+    <template id="page_entry_review" name="Daftar Entry Review">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'مراجعة وتأكيد السجل - دفتر بصوتك'"/>
+
+            <div class="ds-alert-box ds-alert-danger" t-if="error_msg">
+                <t t-esc="error_msg"/>
+            </div>
+
+            <div class="ds-alert-box ds-alert-warning" t-if="log.extraction_status == 'failed'">
+                <strong>تعذر الاستخراج التلقائي — الوضع اليدوي:</strong>
+                <t t-esc="log.extraction_error or 'تم حفظ التسجيل الصوتي ويمكنك إدخال القيم يدوياً أدناه.'"/>
+            </div>
+
+            <section class="ds-card">
+                <div class="ds-card-row">
+                    <h1>مراجعة وتأكيد السجل</h1>
+                    <span t-attf-class="ds-pill #{'ds-pill-success' if log.state == 'confirmed' else 'ds-pill-warning'}">
+                        <t t-if="log.state == 'confirmed'">مؤكد</t>
+                        <t t-elif="log.state == 'pending_review'">بانتظار التأكيد</t>
+                        <t t-else=""><t t-esc="log.state"/></t>
+                    </span>
+                </div>
+
+                <div class="ds-audio-box" t-if="log.audio_attachment_id">
+                    <label>التسجيل الصوتي المحفوظ:</label>
+                    <audio controls="controls" class="ds-audio-player" t-attf-src="/daftar/audio/#{log.audio_attachment_id.id}"></audio>
+                </div>
+
+                <div class="ds-transcript-box" t-if="log.transcript_ar">
+                    <strong>النص المفرغ:</strong>
+                    <p><t t-esc="log.transcript_ar"/></p>
+                </div>
+
+                <div class="ds-followup-box" t-if="followups and log.state != 'confirmed'">
+                    <strong>قيم غير مذكورة في التسجيل (اتركها فارغة لو غير متوفرة، أو أدخلها الآن):</strong>
+                    <ul>
+                        <t t-foreach="followups" t-as="fq">
+                            <li><t t-esc="fq"/></li>
+                        </t>
+                    </ul>
+                </div>
+
+                <form method="post" t-attf-action="/daftar/entries/#{log.id}/confirm" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="ds-field">
+                        <label for="flock_id">الدورة / العنبر</label>
+                        <select id="flock_id" name="flock_id" required="required">
+                            <t t-foreach="flocks" t-as="fl">
+                                <option t-att-value="fl.id" t-att-selected="'selected' if fl.id == log.flock_id.id else None">
+                                    <t t-esc="fl.house_id.name"/> — <t t-esc="fl.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <div class="ds-field">
+                        <label for="entry_date">التاريخ</label>
+                        <input id="entry_date" name="entry_date" type="date" t-att-value="log.entry_date" required="required"/>
+                    </div>
+
+                    <div t-attf-class="ds-field #{'ds-field-missing' if not log.mortality_provided else ''}">
+                        <label for="mortality">
+                            النافق (عدد الطيور)
+                            <span class="ds-missing-tag" t-if="not log.mortality_provided">غير مذكور</span>
+                        </label>
+                        <input id="mortality" name="mortality" type="number" min="0" step="1" placeholder="اتركه فارغاً لو غير معروف، أو اكتب 0" t-att-value="log.mortality if log.mortality_provided else ''"/>
+                    </div>
+
+                    <div t-attf-class="ds-field-group #{'ds-field-missing' if not log.feed_provided else ''}">
+                        <div class="ds-field">
+                            <label for="feed_qty">
+                                استهلاك العلف
+                                <span class="ds-missing-tag" t-if="not log.feed_provided">غير مذكور</span>
+                            </label>
+                            <input id="feed_qty" name="feed_qty" type="number" min="0" step="0.1" placeholder="فارغ لو غير معروف" t-att-value="log.feed_qty if log.feed_provided else ''"/>
+                        </div>
+                        <div class="ds-field">
+                            <label for="feed_unit">الوحدة</label>
+                            <select id="feed_unit" name="feed_unit">
+                                <option value="kg" t-att-selected="'selected' if log.feed_unit == 'kg' else None">كجم</option>
+                                <option value="bag" t-att-selected="'selected' if log.feed_unit == 'bag' else None">شيكارة</option>
+                                <option value="ton" t-att-selected="'selected' if log.feed_unit == 'ton' else None">طن</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div t-attf-class="ds-field #{'ds-field-missing' if not log.water_provided else ''}">
+                        <label for="water_liters">
+                            استهلاك المياه (لتر)
+                            <span class="ds-missing-tag" t-if="not log.water_provided">غير مذكور</span>
+                        </label>
+                        <input id="water_liters" name="water_liters" type="number" min="0" step="0.1" placeholder="فارغ لو غير معروف" t-att-value="log.water_liters if log.water_provided else ''"/>
+                    </div>
+
+                    <div t-attf-class="ds-field #{'ds-field-missing' if not log.temperature_provided else ''}">
+                        <label for="temperature_c">
+                            درجة الحرارة (°م)
+                            <span class="ds-missing-tag" t-if="not log.temperature_provided">غير مذكور</span>
+                        </label>
+                        <input id="temperature_c" name="temperature_c" type="number" step="0.1" placeholder="فارغ لو غير معروف" t-att-value="log.temperature_c if log.temperature_provided else ''"/>
+                    </div>
+
+                    <div class="ds-field">
+                        <label for="notes">ملاحظات (وصف فقط بدون تشخيص)</label>
+                        <textarea id="notes" name="notes" rows="3"><t t-esc="log.notes or ''"/></textarea>
+                    </div>
+
+                    <div class="ds-field" t-if="log.state == 'confirmed'">
+                        <label for="edit_reason">سبب التعديل (إلزامي لتعديل سجل مؤكد)</label>
+                        <input id="edit_reason" name="edit_reason" type="text" required="required" placeholder="مثال: تصحيح عدد النافق بعد العد الفعلي"/>
+                    </div>
+
+                    <p class="ds-safety-footnote">
+                        تنبيه أمان: لا يتم حفظ أي رقم تلقائياً بدون تأكيدك. الحقل الفارغ يعني "غير مسجل" وليس صفراً.
+                    </p>
+
+                    <button type="submit" class="ds-btn ds-btn-primary ds-btn-block ds-btn-lg">
+                        <t t-if="log.state == 'confirmed'">حفظ التعديل في سجل التدقيق</t>
+                        <t t-else="">✅ تأكيد وحفظ السجل</t>
+                    </button>
+                </form>
+            </section>
+        </t>
+    </template>
+
+    <!-- Alerts Page (/daftar/alerts) -->
+    <template id="page_alerts" name="Daftar Alerts Center">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'مركز التنبيهات - دفتر بصوتك'"/>
+
+            <div class="ds-alert-box ds-alert-success" t-if="banner_msg">
+                <t t-esc="banner_msg"/>
+            </div>
+
+            <div class="ds-banner ds-banner-clinical">
+                <strong>تنبيه غير تشخيصي:</strong>
+                التنبيهات التالية للمتابعة والفرز الأولي فقط ولا تمثل تشخيصاً بيطرياً أو وصفة دوائية. استشر الطبيب البيطري المختص عند أي ارتفاع غير معتاد.
+            </div>
+
+            <section class="ds-filter-bar">
+                <a href="/daftar/alerts?state=active" t-attf-class="ds-chip #{'is-active' if filter_state == 'active' else ''}">النشطة</a>
+                <a href="/daftar/alerts?state=open" t-attf-class="ds-chip #{'is-active' if filter_state == 'open' else ''}">مفتوحة</a>
+                <a href="/daftar/alerts?state=resolved" t-attf-class="ds-chip #{'is-active' if filter_state == 'resolved' else ''}">تم حلها</a>
+                <a href="/daftar/alerts?state=active&amp;severity=critical" t-attf-class="ds-chip #{'is-active' if filter_severity == 'critical' else ''}">حرجة فقط</a>
+            </section>
+
+            <section class="ds-card-list" t-if="alerts">
+                <t t-foreach="alerts" t-as="al">
+                    <article t-attf-class="ds-card ds-severity-#{al.severity}">
+                        <div class="ds-card-row">
+                            <strong><t t-esc="al.title_ar"/></strong>
+                            <span t-attf-class="ds-pill ds-pill-#{al.severity}">
+                                <t t-if="al.severity == 'critical'">حرج</t>
+                                <t t-elif="al.severity == 'warning'">تحذير</t>
+                                <t t-else="">معلومة</t>
+                            </span>
+                        </div>
+                        <p><t t-esc="al.details_ar"/></p>
+                        <div class="ds-muted ds-small">
+                            <t t-esc="al.farm_id.name"/> • <t t-esc="al.house_id.name"/> • <t t-esc="al.flock_id.name"/>
+                        </div>
+                        <div class="ds-muted ds-small" t-if="al.is_from_unvalidated_rule">
+                            ⚠️ ناتج عن حد تجريبي غير معتمد من الطبيب البيطري بعد.
+                        </div>
+                        <div class="ds-card-actions" t-if="is_vet_or_admin and al.state != 'resolved'">
+                            <form t-if="al.state == 'open'" method="post" t-attf-action="/daftar/alerts/#{al.id}/ack" class="ds-inline-form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="ds-btn ds-btn-sm ds-btn-outline">تم الاطلاع</button>
+                            </form>
+                            <form method="post" t-attf-action="/daftar/alerts/#{al.id}/resolve" class="ds-inline-form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="ds-btn ds-btn-sm ds-btn-primary">إغلاق التنبيه</button>
+                            </form>
+                        </div>
+                    </article>
+                </t>
+            </section>
+            <div class="ds-empty-state" t-else="">
+                لا توجد تنبيهات مطابقة لهذا الفلتر حالياً.
+            </div>
+        </t>
+    </template>
+
+    <!-- Vet Pre-Visit Brief Index (/daftar/vet-brief) — Vet & Admin Only -->
+    <template id="page_vet_brief_index" name="Daftar Vet Pre-Visit Brief Index">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'ملخص ما قبل الزيارة البيطرية - دفتر بصوتك'"/>
+
+            <section class="ds-page-head">
+                <div>
+                    <h1>ملخص ما قبل الزيارة البيطرية</h1>
+                    <p class="ds-muted">أرقام قاعدة البيانات، اتجاهات عدة أيام، التنبيهات الحسابية، وتسجيلات المربي الصوتية</p>
+                </div>
+            </section>
+
+            <div class="ds-alert-box ds-alert-info">
+                <strong>تنبيه سلامة:</strong>
+                يعرض هذا القسم بيانات مؤكدة من قاعدة البيانات وتنبيهات حسابية فقط، ولا يقدم أي تشخيص أو وصفة دوائية.
+            </div>
+
+            <div class="ds-alert-box ds-alert-success" t-if="banner_msg">
+                <t t-esc="banner_msg"/>
+            </div>
+
+            <section class="ds-section">
+                <h2>الدورات المسندة إليك</h2>
+                <div class="ds-card-list" t-if="flocks">
+                    <t t-foreach="flocks" t-as="fl">
+                        <article class="ds-card">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="fl.name"/></strong>
+                                <span class="ds-pill ds-pill-warning" t-if="alert_counts.get(fl.id, 0) &gt; 0">
+                                    <t t-esc="alert_counts.get(fl.id, 0)"/> تنبيه نشط
+                                </span>
+                                <span class="ds-pill ds-pill-ok" t-else="">مستقر</span>
+                            </div>
+                            <div class="ds-muted ds-small">
+                                <t t-esc="fl.farm_id.name"/> • <t t-esc="fl.house_id.name"/> • عمر <t t-esc="fl.age_days"/> يوم
+                            </div>
+                            <div class="ds-mini-stats">
+                                <span>الحي الحالي: <strong t-esc="fl.current_bird_count"/></span>
+                                <span>إجمالي النافق: <strong t-esc="fl.total_confirmed_mortality"/></span>
+                            </div>
+                            <div class="ds-card-actions">
+                                <a t-attf-href="/daftar/vet-brief/flock/#{fl.id}?window=7" class="ds-btn ds-btn-sm ds-btn-primary">
+                                    فتح ملخص 7 أيام
+                                </a>
+                                <a t-attf-href="/daftar/vet-brief/flock/#{fl.id}?window=14" class="ds-btn ds-btn-sm ds-btn-outline">
+                                    14 يوم
+                                </a>
+                            </div>
+                        </article>
+                    </t>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد دورات مسندة لحسابك حالياً.
+                </div>
+            </section>
+
+            <section class="ds-section" t-if="recent_briefs">
+                <h2>آخر الملخصات المحفوظة</h2>
+                <div class="ds-card-list">
+                    <t t-foreach="recent_briefs" t-as="br">
+                        <a t-attf-href="/daftar/vet-brief/flock/#{br.flock_id.id}?window=#{br.window_days}" class="ds-card ds-card-link">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="br.flock_id.name"/></strong>
+                                <span class="ds-muted ds-small"><t t-esc="br.window_days"/> أيام</span>
+                            </div>
+                            <div class="ds-muted ds-small">
+                                <t t-esc="br.farm_id.name"/> • تم الإنشاء: <t t-esc="br.generated_at"/>
+                            </div>
+                        </a>
+                    </t>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Vet Pre-Visit Brief Detail (/daftar/vet-brief/flock/<id>) -->
+    <template id="page_vet_brief_detail" name="Daftar Vet Pre-Visit Brief Detail">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'ملخص ما قبل الزيارة - ' + (flock.name or '')"/>
+
+            <section class="ds-page-head">
+                <div>
+                    <h1>ملخص ما قبل الزيارة: <t t-esc="flock.name"/></h1>
+                    <p class="ds-muted">
+                        <t t-esc="flock.farm_id.name"/> • <t t-esc="flock.house_id.name"/> • عمر <t t-esc="flock.age_days"/> يوم
+                    </p>
+                </div>
+                <form method="post" t-attf-action="/daftar/vet-brief/flock/#{flock.id}/generate" class="ds-inline-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="window_days" t-att-value="window_days"/>
+                    <button type="submit" class="ds-btn ds-btn-sm ds-btn-primary">تحديث الآن</button>
+                </form>
+            </section>
+
+            <div class="ds-alert-box ds-alert-warning">
+                <t t-esc="brief.safety_notice_ar"/>
+            </div>
+
+            <div class="ds-alert-box ds-alert-success" t-if="banner_msg">
+                <t t-esc="banner_msg"/>
+            </div>
+
+            <section class="ds-filters">
+                <a t-attf-href="/daftar/vet-brief/flock/#{flock.id}?window=7" t-attf-class="ds-chip #{'is-active' if window_days == 7 else ''}">آخر 7 أيام</a>
+                <a t-attf-href="/daftar/vet-brief/flock/#{flock.id}?window=14" t-attf-class="ds-chip #{'is-active' if window_days == 14 else ''}">آخر 14 يوم</a>
+                <a t-attf-href="/daftar/vet-brief/flock/#{flock.id}?window=30" t-attf-class="ds-chip #{'is-active' if window_days == 30 else ''}">آخر 30 يوم</a>
+            </section>
+
+            <!-- 1. Database Flock Numbers -->
+            <section class="ds-section">
+                <h2>1. أرقام الدورة (من قاعدة البيانات فقط)</h2>
+                <div class="ds-kpi-grid">
+                    <div class="ds-kpi-card">
+                        <span class="ds-kpi-label">العدد الحي الحالي</span>
+                        <strong class="ds-kpi-value" t-esc="flock_meta.get('current_bird_count', flock.current_bird_count)"/>
+                        <span class="ds-muted ds-small">من أصل <t t-esc="flock_meta.get('initial_bird_count', flock.initial_bird_count)"/></span>
+                    </div>
+                    <div class="ds-kpi-card">
+                        <span class="ds-kpi-label">إجمالي النافق التراكمي</span>
+                        <strong class="ds-kpi-value" t-esc="flock_meta.get('total_confirmed_mortality', 0)"/>
+                        <span class="ds-muted ds-small"><t t-esc="flock_meta.get('cumulative_mortality_pct', 0)"/>%</span>
+                    </div>
+                    <div class="ds-kpi-card">
+                        <span class="ds-kpi-label">نافق آخر <t t-esc="window_days"/> أيام</span>
+                        <strong class="ds-kpi-value" t-esc="kpis.get('window_mortality', 0)"/>
+                        <span class="ds-muted ds-small"><t t-esc="kpis.get('window_mortality_pct', 0)"/>%</span>
+                    </div>
+                    <div class="ds-kpi-card">
+                        <span class="ds-kpi-label">التنبيهات النشطة</span>
+                        <strong class="ds-kpi-value" t-esc="kpis.get('open_alerts_count', 0)"/>
+                        <span class="ds-muted ds-small">حرج: <t t-esc="kpis.get('critical_alerts_count', 0)"/></span>
+                    </div>
+                </div>
+
+                <div class="ds-card ds-summary-box" t-if="brief.operational_summary_ar">
+                    <pre class="ds-pre-wrap"><t t-esc="brief.operational_summary_ar"/></pre>
+                </div>
+            </section>
+
+            <!-- 2. Multi-Day Trends -->
+            <section class="ds-section">
+                <h2>2. اتجاهات عدة أيام (<t t-esc="window_days"/> أيام)</h2>
+                <div class="ds-trend-grid">
+                    <t t-set="t_mort" t-value="trends.get('mortality', {})"/>
+                    <t t-set="t_feed" t-value="trends.get('feed_kg', {})"/>
+                    <t t-set="t_water" t-value="trends.get('water_liters', {})"/>
+                    <t t-set="t_temp" t-value="trends.get('temperature_c', {})"/>
+
+                    <div class="ds-trend-card">
+                        <span class="ds-kpi-label">النافق اليومي</span>
+                        <strong t-esc="t_mort.get('latest') if t_mort.get('latest') is not None else '—'"/>
+                        <span t-attf-class="ds-trend-tag ds-trend-#{t_mort.get('direction', 'stable')}">
+                            <t t-if="t_mort.get('direction') == 'up'">▲ ارتفاع</t>
+                            <t t-elif="t_mort.get('direction') == 'down'">▼ انخفاض</t>
+                            <t t-elif="t_mort.get('direction') == 'stable'">● مستقر</t>
+                            <t t-else="">— غير كافٍ</t>
+                            <t t-if="t_mort.get('pct_change') is not None"> (<t t-esc="t_mort.get('pct_change')"/>%)</t>
+                        </span>
+                    </div>
+
+                    <div class="ds-trend-card">
+                        <span class="ds-kpi-label">العلف (كجم)</span>
+                        <strong t-esc="t_feed.get('latest') if t_feed.get('latest') is not None else '—'"/>
+                        <span t-attf-class="ds-trend-tag ds-trend-#{t_feed.get('direction', 'stable')}">
+                            <t t-if="t_feed.get('direction') == 'up'">▲ ارتفاع</t>
+                            <t t-elif="t_feed.get('direction') == 'down'">▼ انخفاض</t>
+                            <t t-elif="t_feed.get('direction') == 'stable'">● مستقر</t>
+                            <t t-else="">— غير كافٍ</t>
+                            <t t-if="t_feed.get('pct_change') is not None"> (<t t-esc="t_feed.get('pct_change')"/>%)</t>
+                        </span>
+                    </div>
+
+                    <div class="ds-trend-card">
+                        <span class="ds-kpi-label">المياه (لتر)</span>
+                        <strong t-esc="t_water.get('latest') if t_water.get('latest') is not None else '—'"/>
+                        <span t-attf-class="ds-trend-tag ds-trend-#{t_water.get('direction', 'stable')}">
+                            <t t-if="t_water.get('direction') == 'up'">▲ ارتفاع</t>
+                            <t t-elif="t_water.get('direction') == 'down'">▼ انخفاض</t>
+                            <t t-elif="t_water.get('direction') == 'stable'">● مستقر</t>
+                            <t t-else="">— غير كافٍ</t>
+                            <t t-if="t_water.get('pct_change') is not None"> (<t t-esc="t_water.get('pct_change')"/>%)</t>
+                        </span>
+                    </div>
+
+                    <div class="ds-trend-card">
+                        <span class="ds-kpi-label">الحرارة (°م)</span>
+                        <strong t-esc="t_temp.get('latest') if t_temp.get('latest') is not None else '—'"/>
+                        <span t-attf-class="ds-trend-tag ds-trend-#{t_temp.get('direction', 'stable')}">
+                            <t t-if="t_temp.get('direction') == 'up'">▲ ارتفاع</t>
+                            <t t-elif="t_temp.get('direction') == 'down'">▼ انخفاض</t>
+                            <t t-elif="t_temp.get('direction') == 'stable'">● مستقر</t>
+                            <t t-else="">— غير كافٍ</t>
+                            <t t-if="t_temp.get('delta') is not None"> (<t t-esc="t_temp.get('delta')"/>°)</t>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="ds-table-wrap" t-if="daily_series">
+                    <table class="ds-table">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>العمر</th>
+                                <th>النافق</th>
+                                <th>العلف (كجم)</th>
+                                <th>المياه (لتر)</th>
+                                <th>الحرارة (°م)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="daily_series" t-as="row">
+                                <tr>
+                                    <td><t t-esc="row.get('entry_date')"/></td>
+                                    <td><t t-esc="row.get('age_days')"/></td>
+                                    <td><t t-esc="row.get('mortality') if row.get('mortality_provided') else '—'"/></td>
+                                    <td><t t-esc="row.get('feed_kg') if row.get('feed_provided') else '—'"/></td>
+                                    <td><t t-esc="row.get('water_liters') if row.get('water_provided') else '—'"/></td>
+                                    <td><t t-esc="row.get('temperature_c') if row.get('temperature_provided') else '—'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد سجلات يومية مؤكدة خلال هذه الفترة.
+                </div>
+            </section>
+
+            <!-- 3. Active Deterministic Alerts -->
+            <section class="ds-section">
+                <h2>3. التنبيهات الحسابية النشطة</h2>
+                <div class="ds-card-list" t-if="brief.open_alert_ids">
+                    <t t-foreach="brief.open_alert_ids" t-as="al">
+                        <article t-attf-class="ds-card ds-severity-#{al.severity}">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="al.title_ar"/></strong>
+                                <span t-attf-class="ds-pill ds-pill-#{al.severity}">
+                                    <t t-if="al.severity == 'critical'">حرج</t>
+                                    <t t-elif="al.severity == 'warning'">تحذير</t>
+                                    <t t-else="">معلومة</t>
+                                </span>
+                            </div>
+                            <p><t t-esc="al.details_ar"/></p>
+                            <div class="ds-muted ds-small" t-if="al.is_from_unvalidated_rule">
+                                ⚠️ ناتج عن حد تجريبي غير معتمد من الطبيب البيطري بعد.
+                            </div>
+                        </article>
+                    </t>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد تنبيهات نشطة على هذه الدورة.
+                </div>
+            </section>
+
+            <!-- 4. Farmer Voice Recordings -->
+            <section class="ds-section">
+                <h2>4. تسجيلات المربي الصوتية</h2>
+                <div class="ds-card-list" t-if="audio_items">
+                    <t t-foreach="audio_items" t-as="aud">
+                        <article class="ds-card">
+                            <div class="ds-card-row">
+                                <strong>تسجيل يوم <t t-esc="aud.get('entry_date')"/></strong>
+                                <a t-attf-href="/daftar/entries/#{aud.get('log_id')}/review" class="ds-link-sm">عرض السجل</a>
+                            </div>
+                            <audio controls="controls" preload="none" class="ds-audio-player" t-att-src="aud.get('audio_url')"/>
+                            <p class="ds-small" t-if="aud.get('transcript_ar')">
+                                <strong>النص المستخرج:</strong> <t t-esc="aud.get('transcript_ar')"/>
+                            </p>
+                            <p class="ds-muted ds-small" t-if="aud.get('notes')">
+                                <strong>ملاحظات المربي:</strong> <t t-esc="aud.get('notes')"/>
+                            </p>
+                        </article>
+                    </t>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد تسجيلات صوتية مرفقة بهذه الدورة بعد.
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Grounded Knowledge Base Q&A (/daftar/kb) -->
+    <template id="page_kb" name="Daftar Knowledge Base Q&amp;A">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'قاعدة المعرفة والمستندات - دفتر بصوتك'"/>
+
+            <section class="ds-page-head">
+                <div>
+                    <h1>قاعدة المعرفة والمستندات</h1>
+                    <p class="ds-muted">إجابات موثقة من المستندات المرفوعة فقط (باسم المستند ورقم الصفحة) • أرقام الدورات من قاعدة البيانات فقط</p>
+                </div>
+            </section>
+
+            <div class="ds-alert-box ds-alert-info" t-if="not is_vet_or_admin">
+                <strong>سياسة السلامة:</strong>
+                تعتمد إجابات المستندات على الملفات المعتمدة لمزرعتك والملفات العامة فقط. لا يقدم النظام أي أسماء أدوية أو جرعات علاجية للمربين؛ استشر الطبيب البيطري دائماً.
+            </div>
+
+            <div class="ds-alert-box ds-alert-info" t-if="is_vet_or_admin">
+                <strong>سياسة التوثيق البيطري:</strong>
+                تُعرض المعلومات الدوائية أو الجرعات للطبيب البيطري كاقتباسات حرفية فقط من المستندات المعتمدة بيطرياً (Vet-Approved) مع ذكر اسم المستند ورقم الصفحة.
+            </div>
+
+            <div class="ds-alert-box ds-alert-success" t-if="banner_msg">
+                <t t-esc="banner_msg"/>
+            </div>
+            <div class="ds-alert-box ds-alert-danger" t-if="error_msg">
+                <t t-esc="error_msg"/>
+            </div>
+
+            <!-- Ask Question Form -->
+            <section class="ds-card">
+                <h2>اسأل في المستندات أو أرقام دورتك</h2>
+                <form method="post" action="/daftar/kb/ask" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="ds-field" t-if="farms">
+                        <label for="kb_farm_id">نطاق المزرعة (اختياري)</label>
+                        <select id="kb_farm_id" name="farm_id">
+                            <option value="">كل المزارع المصرح بها + المستندات العامة</option>
+                            <t t-foreach="farms" t-as="fm">
+                                <option t-att-value="fm.id" t-att-selected="'selected' if fm.id == selected_farm_id else None">
+                                    <t t-esc="fm.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="ds-field">
+                        <label for="kb_question">سؤالك</label>
+                        <textarea id="kb_question" name="question" rows="3" required="required" placeholder="مثال: ما هي إجراءات الأمان الحيوي عند دخول العنبر؟"><t t-esc="question"/></textarea>
+                    </div>
+                    <button type="submit" class="ds-btn ds-btn-primary ds-btn-block">بحث موثق</button>
+                </form>
+            </section>
+
+            <!-- Answer Card -->
+            <section class="ds-card ds-qa-answer" t-if="qa_result">
+                <div class="ds-card-row">
+                    <strong>الإجابة</strong>
+                    <span class="ds-pill ds-pill-ok" t-if="qa_result.get('source_type') == 'kb_rag'">موثق من المستندات (RAG)</span>
+                    <span class="ds-pill ds-pill-info" t-elif="qa_result.get('source_type') == 'database'">من قاعدة البيانات (أرقام حية)</span>
+                    <span class="ds-pill ds-pill-critical" t-elif="qa_result.get('source_type') == 'safety_refusal'">رفض سلامة</span>
+                    <span class="ds-pill ds-pill-warning" t-else="">لا يوجد نص داعم</span>
+                </div>
+                <pre class="ds-pre-wrap"><t t-esc="qa_result.get('answer')"/></pre>
+
+                <div class="ds-citations-list" t-if="qa_result.get('citations')">
+                    <h3>المصادر الموثقة (المستند + الصفحة)</h3>
+                    <t t-foreach="qa_result.get('citations')" t-as="cit">
+                        <div class="ds-citation-item">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="cit.get('document_title')"/></strong>
+                                <span class="ds-pill ds-pill-info">صفحة <t t-esc="cit.get('page_number')"/></span>
+                            </div>
+                            <p class="ds-small ds-muted">«<t t-esc="cit.get('quote')"/>»</p>
+                        </div>
+                    </t>
+                </div>
+            </section>
+
+            <!-- Vet / Admin Upload & Index Form -->
+            <section class="ds-card" t-if="is_vet_or_admin">
+                <h2>رفع وفهرسة مستند جديد (طبيب بيطري / إدارة)</h2>
+                <form method="post" action="/daftar/kb/upload" enctype="multipart/form-data" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="ds-field">
+                        <label for="doc_title">عنوان المستند</label>
+                        <input id="doc_title" name="title" type="text" required="required" placeholder="مثال: بروتوكول الأمان الحيوي للمزرعة"/>
+                    </div>
+                    <div class="ds-grid-2">
+                        <div class="ds-field">
+                            <label for="doc_type">نوع المستند</label>
+                            <select id="doc_type" name="doc_type">
+                                <option value="sop">إجراء تشغيل قياسي (SOP)</option>
+                                <option value="biosecurity">بروتوكول أمان حيوي</option>
+                                <option value="vaccine_leaflet">نشرة لقاح</option>
+                                <option value="nutrition_guide">دليل تغذية</option>
+                                <option value="veterinary_protocol">بروتوكول بيطري</option>
+                                <option value="other">أخرى</option>
+                            </select>
+                        </div>
+                        <div class="ds-field">
+                            <label for="doc_scope">نطاق الظهور</label>
+                            <select id="doc_scope" name="scope">
+                                <option value="farm_specific">خاص بمزرعة</option>
+                                <option value="global">عام (لكل المستخدمين المصرح بهم)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ds-field" t-if="farms">
+                        <label for="upload_farm_id">المزرعة (في حال المستند الخاص بمزرعة)</label>
+                        <select id="upload_farm_id" name="farm_id">
+                            <t t-foreach="farms" t-as="fm">
+                                <option t-att-value="fm.id"><t t-esc="fm.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="ds-field">
+                        <label for="kb_file">ملف المستند (PDF / DOCX / TXT / MD)</label>
+                        <input id="kb_file" name="kb_file" type="file" accept=".pdf,.docx,.txt,.md"/>
+                    </div>
+                    <div class="ds-field">
+                        <label for="raw_text_content">أو لصق نص مباشر (استخدم ---PAGE--- للفصل بين الصفحات)</label>
+                        <textarea id="raw_text_content" name="raw_text_content" rows="3" placeholder="نص اختياري في حال عدم رفع ملف..."/>
+                    </div>
+                    <label class="ds-checkbox-row">
+                        <input type="checkbox" name="is_vet_approved" value="1"/>
+                        <span>اعتماد المستند بيطرياً (Vet-Approved)</span>
+                    </label>
+                    <button type="submit" class="ds-btn ds-btn-primary ds-btn-block">رفع وفهرسة المستند</button>
+                </form>
+            </section>
+
+            <!-- Visible Documents List -->
+            <section class="ds-section">
+                <h2>المستندات المتاحة في نطاقك</h2>
+                <div class="ds-card-list" t-if="docs">
+                    <t t-foreach="docs" t-as="d">
+                        <article class="ds-card">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="d.title"/></strong>
+                                <span class="ds-pill ds-pill-ok" t-if="d.is_vet_approved">معتمد بيطرياً</span>
+                                <span class="ds-pill ds-pill-warning" t-else="">غير معتمد</span>
+                            </div>
+                            <div class="ds-muted ds-small">
+                                <t t-if="d.scope == 'global'">عام</t>
+                                <t t-else="">خاص بمزرعة: <t t-esc="d.farm_id.name"/></t>
+                                • <t t-esc="d.page_count"/> صفحة
+                                • الحالة: <t t-esc="d.index_status"/>
+                            </div>
+                            <div class="ds-card-actions" t-if="is_vet_or_admin">
+                                <form t-if="not d.is_vet_approved" method="post" t-attf-action="/daftar/kb/#{d.id}/approve" class="ds-inline-form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="ds-btn ds-btn-sm ds-btn-primary">اعتماد بيطري</button>
+                                </form>
+                                <form method="post" t-attf-action="/daftar/kb/#{d.id}/reindex" class="ds-inline-form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="ds-btn ds-btn-sm ds-btn-outline">إعادة فهرسة</button>
+                                </form>
+                            </div>
+                        </article>
+                    </t>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد مستندات مرفوعة ضمن نطاقك حالياً.
+                </div>
+            </section>
+        </t>
+    </template>
+
+
+    <!-- ==================== Part 2B: Farms & Houses (/daftar/farms) ==================== -->
+    <template id="page_farms" name="Daftar Farms Directory">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'المزارع والعنابر - دفتر بصوتك'"/>
+
+            <div class="ds-alert-box ds-alert-success" t-if="banner_msg">
+                <t t-esc="banner_msg"/>
+            </div>
+            <div class="ds-alert-box ds-alert-danger" t-if="error_msg">
+                <t t-esc="error_msg"/>
+            </div>
+
+            <section class="ds-hero-cta">
+                <div>
+                    <h1>المزارع والعنابر</h1>
+                    <p class="ds-muted">عرض المزارع المصرح لك بالوصول إليها مع العنابر والأسماء المنطوقة والدورات النشطة.</p>
+                </div>
+                <a href="/daftar/voice-entry" class="ds-btn ds-btn-primary">🎙️ تسجيل يومي</a>
+            </section>
+
+            <section class="ds-section" t-if="farm_cards">
+                <t t-foreach="farm_cards" t-as="fc">
+                    <article class="ds-card">
+                        <div class="ds-card-row">
+                            <div>
+                                <h2 class="ds-section-title" style="margin-bottom: 2px;"><t t-esc="fc['farm'].name"/></h2>
+                                <div class="ds-muted ds-small">
+                                    <t t-if="fc['farm'].governorate"><t t-esc="fc['farm'].governorate"/> • </t>
+                                    وزن الشيكارة: <strong t-esc="fc['farm'].bag_weight_kg"/> كجم
+                                    <t t-if="fc['farm'].owner_id"> • المربي: <t t-esc="fc['farm'].owner_id.name"/></t>
+                                </div>
+                            </div>
+                            <span class="ds-pill ds-pill-info">
+                                <t t-esc="fc['active_flock_count']"/> دورة نشطة
+                            </span>
+                        </div>
+
+                        <div class="ds-metrics-row ds-small">
+                            <div>عدد العنابر: <strong t-esc="len(fc['houses'])"/></div>
+                            <div>إجمالي الطيور الحية: <strong t-esc="fc['live_birds']"/></div>
+                        </div>
+
+                        <div class="ds-card-list" style="margin-top: 12px;" t-if="fc['houses']">
+                            <t t-foreach="fc['houses']" t-as="hd">
+                                <div class="ds-citation-item">
+                                    <div class="ds-card-row">
+                                        <div>
+                                            <strong><t t-esc="hd['house'].name"/></strong>
+                                            <span class="ds-muted ds-small" t-if="hd['house'].capacity">
+                                                (السعة: <t t-esc="hd['house'].capacity"/> طائر)
+                                            </span>
+                                        </div>
+                                        <span t-if="hd['open_alerts'] &gt; 0" class="ds-pill ds-pill-warning">
+                                            <t t-esc="hd['open_alerts']"/> تنبيه
+                                        </span>
+                                    </div>
+                                    <div class="ds-muted ds-small" t-if="hd['house'].spoken_aliases">
+                                        الأسماء المنطوقة بالصوت: <t t-esc="hd['house'].spoken_aliases"/>
+                                    </div>
+                                    <t t-if="hd['active_flock']">
+                                        <div class="ds-small" style="margin-top: 6px;">
+                                            الدورة النشطة: <strong><t t-esc="hd['active_flock'].name"/></strong>
+                                            • العمر: <t t-esc="hd['active_flock'].age_days"/> يوم
+                                            • الحي: <t t-esc="hd['active_flock'].current_bird_count"/>
+                                            • النافق: <t t-esc="hd['active_flock'].total_confirmed_mortality"/>
+                                        </div>
+                                        <div class="ds-card-actions">
+                                            <a t-attf-href="/daftar/flocks/#{hd['active_flock'].id}" class="ds-btn ds-btn-sm ds-btn-outline">
+                                                📊 تفاصيل الدورة
+                                            </a>
+                                            <a t-attf-href="/daftar/voice-entry?flock_id=#{hd['active_flock'].id}" class="ds-btn ds-btn-sm ds-btn-outline">
+                                                🎙️ تسجيل صوتي
+                                            </a>
+                                            <a t-if="is_vet_or_admin" t-attf-href="/daftar/vet-brief/flock/#{hd['active_flock'].id}" class="ds-btn ds-btn-sm ds-btn-primary">
+                                                📋 ملخص الزيارة
+                                            </a>
+                                        </div>
+                                    </t>
+                                    <div class="ds-muted ds-small" t-else="" style="margin-top: 4px;">
+                                        لا توجد دورة نشطة حالياً في هذا العنبر.
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="ds-muted ds-small" t-else="" style="margin-top: 10px;">
+                            لم يتم تسجيل عنابر في هذه المزرعة بعد.
+                        </div>
+                    </article>
+                </t>
+            </section>
+            <div class="ds-empty-state" t-else="">
+                لا توجد مزارع مسجلة ضمن صلاحيتك حالياً.
+            </div>
+
+            <!-- Add House Form (Farmer / Admin only) -->
+            <section class="ds-card" t-if="is_farmer_or_admin and farms">
+                <h2 class="ds-section-title">إضافة عنبر جديد</h2>
+                <form method="post" action="/daftar/farms/create-house" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="ds-grid-2">
+                        <div class="ds-field">
+                            <label for="house_farm_id">المزرعة</label>
+                            <select id="house_farm_id" name="farm_id" required="required">
+                                <t t-foreach="farms" t-as="fm">
+                                    <option t-att-value="fm.id"><t t-esc="fm.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="ds-field">
+                            <label for="house_name">اسم العنبر</label>
+                            <input id="house_name" name="name" type="text" required="required" placeholder="مثال: عنبر 3"/>
+                        </div>
+                    </div>
+                    <div class="ds-grid-2">
+                        <div class="ds-field">
+                            <label for="house_capacity">السعة القصوى (طائر)</label>
+                            <input id="house_capacity" name="capacity" type="number" min="0" placeholder="مثال: 5000"/>
+                        </div>
+                        <div class="ds-field">
+                            <label for="house_aliases">الأسماء المنطوقة بالصوت (مفصولة بفاصلة)</label>
+                            <input id="house_aliases" name="spoken_aliases" type="text" placeholder="مثال: عنبر تلاتة، العنبر القبلي"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="ds-btn ds-btn-primary ds-btn-block">إضافة العنبر</button>
+                </form>
+            </section>
+        </t>
+    </template>
+
+    <!-- ==================== Part 2B: Flock Detail (/daftar/flocks/<id>) ==================== -->
+    <template id="page_flock_detail" name="Daftar Flock Detail">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'تفاصيل الدورة - ' + (flock.name or 'دفتر بصوتك')"/>
+
+            <div class="ds-breadcrumb">
+                <a href="/daftar/farms" class="ds-link">← العودة إلى المزارع والعنابر</a>
+            </div>
+
+            <section class="ds-hero-cta">
+                <div>
+                    <h1><t t-esc="flock.name"/></h1>
+                    <p class="ds-muted">
+                        <t t-esc="flock.farm_id.name"/> — <t t-esc="flock.house_id.name"/>
+                        <t t-if="flock.breed"> • السلالة: <t t-esc="flock.breed"/></t>
+                        • تاريخ التسكين: <t t-esc="flock.start_date"/>
+                    </p>
+                </div>
+                <div class="ds-card-actions" style="margin-top: 0;">
+                    <a t-attf-href="/daftar/voice-entry?flock_id=#{flock.id}" class="ds-btn ds-btn-primary ds-btn-sm">
+                        🎙️ تسجيل يومي
+                    </a>
+                    <a t-if="is_vet_or_admin" t-attf-href="/daftar/vet-brief/flock/#{flock.id}" class="ds-btn ds-btn-outline ds-btn-sm">
+                        📋 ملخص ما قبل الزيارة
+                    </a>
+                </div>
+            </section>
+
+            <section class="ds-kpi-grid">
+                <div class="ds-kpi-card">
+                    <span class="ds-kpi-label">العمر الحالي</span>
+                    <strong class="ds-kpi-value"><t t-esc="flock.age_days"/> يوم</strong>
+                </div>
+                <div class="ds-kpi-card">
+                    <span class="ds-kpi-label">الطيور الحية</span>
+                    <strong class="ds-kpi-value" t-esc="flock.current_bird_count"/>
+                    <span class="ds-kpi-label">من أصل <t t-esc="flock.initial_bird_count"/></span>
+                </div>
+                <div class="ds-kpi-card">
+                    <span class="ds-kpi-label">إجمالي النافق المؤكد</span>
+                    <strong class="ds-kpi-value" t-esc="flock.total_confirmed_mortality"/>
+                    <span class="ds-kpi-label"><t t-esc="cum_mortality_pct"/>%</span>
+                </div>
+            </section>
+
+            <!-- Active Alerts -->
+            <section class="ds-section" t-if="active_alerts">
+                <div class="ds-section-header">
+                    <h2 class="ds-section-title">التنبيهات النشطة (<t t-esc="len(active_alerts)"/>)</h2>
+                    <a href="/daftar/alerts" class="ds-link">مركز التنبيهات</a>
+                </div>
+                <div class="ds-card-list">
+                    <t t-foreach="active_alerts" t-as="al">
+                        <div t-attf-class="ds-card ds-severity-#{al.severity}">
+                            <div class="ds-card-row">
+                                <strong><t t-esc="al.title_ar"/></strong>
+                                <span t-attf-class="ds-pill ds-pill-#{al.severity}">
+                                    <t t-if="al.severity == 'critical'">حرج</t>
+                                    <t t-elif="al.severity == 'warning'">تحذير</t>
+                                    <t t-else="">معلومة</t>
+                                </span>
+                            </div>
+                            <p class="ds-small"><t t-esc="al.details_ar"/></p>
+                            <div class="ds-muted ds-small" t-if="al.is_from_unvalidated_rule">
+                                تنبيه ناتج عن حد تجريبي غير معتمد بيطرياً بعد.
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+
+            <!-- Pending Review Logs -->
+            <section class="ds-section" t-if="pending_logs">
+                <h2 class="ds-section-title">سجلات بانتظار المراجعة والتأكيد</h2>
+                <div class="ds-card-list">
+                    <t t-foreach="pending_logs" t-as="pl">
+                        <div class="ds-card ds-card-warning">
+                            <div class="ds-card-row">
+                                <div>
+                                    <strong><t t-esc="pl.entry_date"/></strong>
+                                    <span class="ds-muted ds-small"> • <t t-esc="pl.entry_source"/></span>
+                                </div>
+                                <a t-attf-href="/daftar/entries/#{pl.id}/review" class="ds-btn ds-btn-sm ds-btn-primary">
+                                    مراجعة وتأكيد
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+
+            <!-- Confirmed Daily Logs & Audio Playback -->
+            <section class="ds-section">
+                <h2 class="ds-section-title">السجل اليومي المؤكد (<t t-esc="len(confirmed_logs)"/>)</h2>
+                <div class="ds-card-list" t-if="confirmed_logs">
+                    <t t-foreach="confirmed_logs" t-as="lg">
+                        <article class="ds-card">
+                            <div class="ds-card-row">
+                                <div>
+                                    <strong><t t-esc="lg.entry_date"/></strong>
+                                    <span class="ds-muted ds-small"> • عمر <t t-esc="lg.flock_age_days"/> يوم</span>
+                                </div>
+                                <a t-attf-href="/daftar/entries/#{lg.id}/review" class="ds-link ds-small">عرض / تعديل بتدقيق</a>
+                            </div>
+                            <div class="ds-metrics-row ds-small">
+                                <div>نافق: <strong><t t-esc="lg.mortality if lg.mortality_provided else '—'"/></strong></div>
+                                <div>علف: <strong><t t-esc="round(lg.feed_kg_normalized, 1) if lg.feed_provided else '—'"/> كجم</strong></div>
+                                <div>مياه: <strong><t t-esc="round(lg.water_liters, 1) if lg.water_provided else '—'"/> لتر</strong></div>
+                                <div>حرارة: <strong><t t-esc="round(lg.temperature_c, 1) if lg.temperature_provided else '—'"/>°م</strong></div>
+                            </div>
+                            <p class="ds-small" t-if="lg.notes" style="margin: 8px 0 0;">
+                                <strong>ملاحظات:</strong> <t t-esc="lg.notes"/>
+                            </p>
+                            <div class="ds-audio-box" t-if="lg.audio_attachment_id" style="margin-top: 10px; margin-bottom: 0;">
+                                <div class="ds-small ds-muted">التسجيل الصوتي الأصلي:</div>
+                                <audio controls="controls" preload="none" class="ds-audio-player" t-attf-src="/daftar/audio/#{lg.audio_attachment_id.id}"/>
+                                <div class="ds-small ds-muted" t-if="lg.transcript_ar">
+                                    النص: «<t t-esc="lg.transcript_ar"/>»
+                                </div>
+                            </div>
+                        </article>
+                    </t>
+                </div>
+                <div class="ds-empty-state" t-else="">
+                    لا توجد سجلات يومية مؤكدة لهذه الدورة بعد.
+                </div>
+            </section>
+
+            <!-- Immutable Audit Trail -->
+            <section class="ds-section" t-if="audit_records">
+                <h2 class="ds-section-title">سجل التدقيق (التعديلات على السجلات المؤكدة)</h2>
+                <div class="ds-card-list">
+                    <t t-foreach="audit_records" t-as="aud">
+                        <div class="ds-audit-item">
+                            <div class="ds-card-row">
+                                <strong>تعديل سجل <t t-esc="aud.log_id.entry_date"/></strong>
+                                <span class="ds-muted ds-small"><t t-esc="aud.changed_at"/></span>
+                            </div>
+                            <div class="ds-small">
+                                <strong>بواسطة:</strong> <t t-esc="aud.changed_by.name"/>
+                                • <strong>الحقول:</strong> <t t-esc="aud.changed_fields"/>
+                            </div>
+                            <div class="ds-small"><strong>السبب:</strong> <t t-esc="aud.reason"/></div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- ==================== Part 2B: Public About Page (/daftar/about) ==================== -->
+    <template id="page_about" name="Daftar About Page">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'عن دفتر بصوتك | About Daftar Sotak'"/>
+
+            <section class="ds-card">
+                <h1>عن دفتر بصوتك (Daftar Sotak)</h1>
+                <p>
+                    <strong>دفتر بصوتك</strong> هو دفتر مزرعة دواجن يبدأ بالصوت باللهجة المصرية، مبني على
+                    <strong>Odoo 19 Community</strong> وقاعدة بيانات <strong>PostgreSQL (pgvector)</strong>
+                    ومحرك <strong>Google Gemini</strong> لاستخراج السجلات اليومية بسرعة ودقة، مع إبقاء المربي والطبيب البيطري في مركز القرار دائماً.
+                </p>
+                <div class="ds-banner ds-banner-clinical">
+                    <strong>مبدأ السلامة غير القابل للتفاوض:</strong>
+                    دفتر بصوتك أداة لتوثيق بيانات العنابر وفرز التنبيهات المبكرة فقط. لا يقدم النظام للمربين أي تشخيص طبي أو أسماء أدوية أو جرعات علاجية، وتظل جميع الحدود الافتراضية علامة تجريبية حتى يعتمدها طبيب بيطري مرخّص.
+                </div>
+            </section>
+
+            <section class="ds-feature-grid">
+                <article class="ds-card">
+                    <h3>🎙️ تسجيل يومي بالعامية المصرية</h3>
+                    <p class="ds-small ds-muted">
+                        سجّل النافق، العلف (بالشكارة أو الكيلو أو الطن)، المياه، والحرارة في ثوانٍ؛ وإذا انقطع الإنترنت أو تعطل الذكاء الاصطناعي، يُحفظ الصوت وتُفتح شاشة الإدخال اليدوي فوراً.
+                    </p>
+                </article>
+                <article class="ds-card">
+                    <h3>🛡️ مراجعة وتأكيد + سجل تدقيق</h3>
+                    <p class="ds-small ds-muted">
+                        لا يُعتمد أي رقم قبل مراجعتك، والقيم غير المذكورة تظل فارغة ولا تُفترض صفراً أبداً. السجلات المؤكدة محمية ضد الحذف وأي تعديل يُسجّل بسببه.
+                    </p>
+                </article>
+                <article class="ds-card">
+                    <h3>🔔 تنبيهات حسابية حتمية</h3>
+                    <p class="ds-small ds-muted">
+                        7 قواعد حسابية واضحة (حرارة العمر، قفزة النافق، هبوط المياه/العلف، تضارب الأعداد، تكرار السجل، ونقص القياسات) دون أي هلوسة لغوية.
+                    </p>
+                </article>
+                <article class="ds-card">
+                    <h3>📋 ملخص ما قبل الزيارة وقاعدة المعرفة</h3>
+                    <p class="ds-small ds-muted">
+                        يصل الطبيب البيطري لملخص موثّق من قاعدة البيانات مع الاتجاهات والصوت الأصلي، وتجيب قاعدة المعرفة فقط من المستندات المرفوعة مع ذكر اسم المستند ورقم الصفحة.
+                    </p>
+                </article>
+            </section>
+
+            <section class="ds-card" style="text-align: center;">
+                <div class="ds-card-actions" style="justify-content: center;">
+                    <a href="/daftar/how-it-works" class="ds-btn ds-btn-outline">كيف يعمل النظام؟</a>
+                    <a t-att-href="'/daftar/dashboard' if request.session.uid else '/daftar/login'" class="ds-btn ds-btn-primary">
+                        <t t-if="request.session.uid">الذهاب إلى لوحة المتابعة</t>
+                        <t t-else="">تسجيل الدخول</t>
+                    </a>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- ==================== Part 2B: Public How It Works (/daftar/how-it-works) ==================== -->
+    <template id="page_how_it_works" name="Daftar How It Works Page">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'كيف يعمل دفتر بصوتك | How It Works'"/>
+
+            <section class="ds-card">
+                <h1>كيف يعمل دفتر بصوتك؟</h1>
+                <p class="ds-muted">أربع خطوات يومية بسيطة تحفظ وقت المربي وتعطي الطبيب البيطري صورة دقيقة قبل الزيارة.</p>
+            </section>
+
+            <section class="ds-step-list">
+                <article class="ds-card ds-step-card">
+                    <span class="ds-step-num">1</span>
+                    <div>
+                        <h3>المربي يسجل ملاحظة صوتية قصيرة</h3>
+                        <p class="ds-small ds-muted">
+                            مثال: «النهاردة في عنبر واحد، النافق خمسة، استهلكنا 12 شيكارة علف والمياه 900 لتر والحرارة 28». يمكن أيضاً رفع ملف صوتي أو الكتابة يدوياً.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="ds-card ds-step-card">
+                    <span class="ds-step-num">2</span>
+                    <div>
+                        <h3>استخراج منظم مع حماية ضد التخمين</h3>
+                        <p class="ds-small ds-muted">
+                            يحوّل النظام الصوت إلى أرقام واضحة ويحوّل الشكائر تلقائياً إلى كيلوجرامات حسب وزن الشيكارة في مزرعتك. أي رقم لم تذكره يظل فارغاً مع سؤال متابعة لطيف بدلاً من تخمينه.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="ds-card ds-step-card">
+                    <span class="ds-step-num">3</span>
+                    <div>
+                        <h3>مراجعة وتأكيد ثم تشغيل قواعد التنبيه</h3>
+                        <p class="ds-small ds-muted">
+                            يراجع المربي القيم ويضغط «تأكيد وحفظ». فور التأكيد، يفحص محرك القواعد الحسابية (غير اللغوي) السجل ويصدر تنبيهات فورية عند وجود انحراف في الحرارة أو النافق أو الاستهلاك.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="ds-card ds-step-card">
+                    <span class="ds-step-num">4</span>
+                    <div>
+                        <h3>ملخص ما قبل الزيارة وقاعدة المعرفة الموثقة</h3>
+                        <p class="ds-small ds-muted">
+                            يفتح الطبيب البيطري المعيّن للمزرعة «ملخص ما قبل الزيارة» ليرى الأرقام الحقيقية من قاعدة البيانات، والاتجاهات، والتنبيهات، ويستمع لتسجيل المربي الأصلي مباشرة، مع قاعدة معرفة مقيدة بالمستندات المعتمدة فقط.
+                        </p>
+                    </div>
+                </article>
+            </section>
+
+            <section class="ds-card">
+                <h2 class="ds-section-title">صلاحيات واضحة ومعزولة لكل دور</h2>
+                <div class="ds-table-wrap">
+                    <table class="ds-table">
+                        <thead>
+                            <tr>
+                                <th>الدور</th>
+                                <th>ما يمكنه فعله</th>
+                                <th>القيود وضوابط السلامة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>المربي (Farmer)</strong></td>
+                                <td>تسجيل ومراجعة سجلات مزارعه فقط، عرض التنبيهات، سؤال قاعدة المعرفة في الأمان الحيوي والتشغيل.</td>
+                                <td>لا يرى مزارع غيره، لا يفتح ملخص الطبيب، وممنوع تماماً من إجابات الأدوية والجرعات.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>الطبيب البيطري (Vet)</strong></td>
+                                <td>عرض المزارع المعيّنة له، ملخص ما قبل الزيارة، الاستماع للصوت، إدارة الحدود والتنبيهات، ورفع/اعتماد المستندات.</td>
+                                <td>لا يرى المزارع غير المعيّنة له؛ ومعلومات الأدوية تظهر فقط كاقتباس حرفي من مستند معتمد بيطرياً.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>مدير النظام (Admin)</strong></td>
+                                <td>إدارة المستخدمين والمزارع والقواعد والمستندات وسجل التدقيق.</td>
+                                <td>لا يمكن حذف السجلات المؤكدة؛ وكل تعديل يُسجّل في سجل التدقيق غير القابل للتغيير.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- ==================== Part 2B: Public Contact Page (/daftar/contact) ==================== -->
+    <template id="page_contact" name="Daftar Contact Page">
+        <t t-call="daftar_sotak.layout_daftar">
+            <t t-set="page_title" t-value="'تواصل معنا - دفتر بصوتك'"/>
+
+            <div class="ds-alert-box ds-alert-success" t-if="success_msg">
+                <t t-esc="success_msg"/>
+            </div>
+            <div class="ds-alert-box ds-alert-danger" t-if="error_msg">
+                <t t-esc="error_msg"/>
+            </div>
+
+            <section class="ds-card">
+                <h1>تواصل مع فريق دفتر بصوتك</h1>
+                <p class="ds-muted">
+                    للاستفسار عن تشغيل النظام في مزرعتك أو عيادتك البيطرية، أو للإبلاغ عن مشكلة تقنية، أرسل لنا رسالة من النموذج التالي.
+                </p>
+                <div class="ds-banner ds-banner-clinical">
+                    <strong>تنبيه مهم:</strong>
+                    هذا النموذج للدعم الفني وطلبات التشغيل فقط وليس للاستشارات الطبية الطارئة. في حالات النفوق المفاجئ أو الأعراض الحادة، تواصل مباشرة مع طبيبك البيطري المختص.
+                </div>
+
+                <form method="post" action="/daftar/contact" class="ds-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="ds-grid-2">
+                        <div class="ds-field">
+                            <label for="sender_name">الاسم</label>
+                            <input id="sender_name" name="sender_name" type="text" required="required" t-att-value="form_vals.get('sender_name', '')" placeholder="الاسم الكامل"/>
+                        </div>
+                        <div class="ds-field">
+                            <label for="sender_role">الصفة</label>
+                            <select id="sender_role" name="sender_role">
+                                <option value="farmer" t-att-selected="'selected' if form_vals.get('sender_role') == 'farmer' else None">مربي / صاحب مزرعة</option>
+                                <option value="vet" t-att-selected="'selected' if form_vals.get('sender_role') == 'vet' else None">طبيب بيطري</option>
+                                <option value="company" t-att-selected="'selected' if form_vals.get('sender_role') == 'company' else None">شركة دواجن / إدارة</option>
+                                <option value="other" t-att-selected="'selected' if form_vals.get('sender_role') == 'other' else None">أخرى</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ds-field">
+                        <label for="contact_info">رقم الهاتف أو البريد الإلكتروني</label>
+                        <input id="contact_info" name="contact_info" type="text" required="required" t-att-value="form_vals.get('contact_info', '')" placeholder="مثال: 010xxxxxxxx أو name@example.com"/>
+                    </div>
+                    <div class="ds-field">
+                        <label for="contact_message">الرسالة</label>
+                        <textarea id="contact_message" name="message" rows="4" required="required" placeholder="اكتب تفاصيل استفسارك أو طلب التشغيل..."><t t-esc="form_vals.get('message', '')"/></textarea>
+                    </div>
+                    <button type="submit" class="ds-btn ds-btn-primary ds-btn-block">إرسال الرسالة</button>
+                </form>
+            </section>
+        </t>
+    </template>
+
+</odoo>

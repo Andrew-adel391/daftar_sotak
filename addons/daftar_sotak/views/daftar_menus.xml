@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_daftar_root"
+              name="Daftar Sotak (دفتر بصوتك)"
+              sequence="10"
+              groups="daftar_sotak.group_daftar_farmer,daftar_sotak.group_daftar_vet,daftar_sotak.group_daftar_admin"/>
+
+    <menuitem id="menu_daftar_farms"
+              name="Farms / المزارع"
+              parent="menu_daftar_root"
+              action="action_daftar_farm"
+              sequence="10"/>
+
+    <menuitem id="menu_daftar_flocks"
+              name="Flocks / الدورات"
+              parent="menu_daftar_root"
+              action="action_daftar_flock"
+              sequence="20"/>
+
+    <menuitem id="menu_daftar_daily_logs"
+              name="Daily Logs / السجلات اليومية"
+              parent="menu_daftar_root"
+              action="action_daftar_daily_log"
+              sequence="30"/>
+
+    <menuitem id="menu_daftar_alerts"
+              name="Alerts / التنبيهات"
+              parent="menu_daftar_root"
+              action="action_daftar_alert"
+              sequence="40"/>
+
+    <menuitem id="menu_daftar_vet_briefs"
+              name="Vet Briefs / الملخصات البيطرية"
+              parent="menu_daftar_root"
+              action="action_daftar_vet_brief"
+              sequence="50"
+              groups="daftar_sotak.group_daftar_vet,daftar_sotak.group_daftar_admin"/>
+
+    <menuitem id="menu_daftar_kb"
+              name="Knowledge Base / قاعدة المعرفة"
+              parent="menu_daftar_root"
+              action="action_daftar_kb_doc"
+              sequence="60"/>
+
+    <menuitem id="menu_daftar_config"
+              name="Thresholds &amp; Rules / الإعدادات"
+              parent="menu_daftar_root"
+              sequence="70"/>
+
+    <menuitem id="menu_daftar_temp_thresholds"
+              name="Age Temp Limits / حدود الحرارة"
+              parent="menu_daftar_config"
+              action="action_daftar_temp_threshold"
+              sequence="10"/>
+
+    <menuitem id="menu_daftar_alert_rules"
+              name="Alert Rules / قواعد التنبيه"
+              parent="menu_daftar_config"
+              action="action_daftar_alert_rule"
+              sequence="20"/>
+    <menuitem id="menu_daftar_kb_query_logs"
+              name="KB Query Logs / سجل الاستعلامات"
+              parent="menu_daftar_root"
+              action="action_daftar_kb_query_log"
+              sequence="65"
+              groups="daftar_sotak.group_daftar_vet,daftar_sotak.group_daftar_admin"/>
+</odoo>

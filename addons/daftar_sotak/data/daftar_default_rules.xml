@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+        UNVALIDATED EXAMPLE AGE-BASED TEMPERATURE LIMITS
+        All values are marked is_unvalidated_example=True until reviewed and approved by a licensed veterinarian.
+    -->
+    <record id="temp_threshold_week1" model="daftar.temp.threshold">
+        <field name="name">[UNVALIDATED EXAMPLE] Week 1 (Days 0-7) / الأسبوع الأول</field>
+        <field name="age_min_days">0</field>
+        <field name="age_max_days">7</field>
+        <field name="min_temp_c">30.0</field>
+        <field name="max_temp_c">34.0</field>
+        <field name="critical_margin_c">2.0</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="temp_threshold_week2" model="daftar.temp.threshold">
+        <field name="name">[UNVALIDATED EXAMPLE] Week 2 (Days 8-14) / الأسبوع الثاني</field>
+        <field name="age_min_days">8</field>
+        <field name="age_max_days">14</field>
+        <field name="min_temp_c">27.0</field>
+        <field name="max_temp_c">30.0</field>
+        <field name="critical_margin_c">2.0</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="temp_threshold_week3" model="daftar.temp.threshold">
+        <field name="name">[UNVALIDATED EXAMPLE] Week 3 (Days 15-21) / الأسبوع الثالث</field>
+        <field name="age_min_days">15</field>
+        <field name="age_max_days">21</field>
+        <field name="min_temp_c">24.0</field>
+        <field name="max_temp_c">27.0</field>
+        <field name="critical_margin_c">2.0</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="temp_threshold_week4" model="daftar.temp.threshold">
+        <field name="name">[UNVALIDATED EXAMPLE] Week 4 (Days 22-28) / الأسبوع الرابع</field>
+        <field name="age_min_days">22</field>
+        <field name="age_max_days">28</field>
+        <field name="min_temp_c">21.0</field>
+        <field name="max_temp_c">24.0</field>
+        <field name="critical_margin_c">2.0</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="temp_threshold_finisher" model="daftar.temp.threshold">
+        <field name="name">[UNVALIDATED EXAMPLE] Week 5+ (Days 29-90) / الأسبوع الخامس فأكثر</field>
+        <field name="age_min_days">29</field>
+        <field name="age_max_days">90</field>
+        <field name="min_temp_c">18.0</field>
+        <field name="max_temp_c">22.0</field>
+        <field name="critical_margin_c">2.5</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <!-- UNVALIDATED EXAMPLE DETERMINISTIC ALERT RULES -->
+    <record id="alert_rule_bird_count_mismatch" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Bird Count / Mortality Contradiction</field>
+        <field name="rule_code">bird_count_mismatch</field>
+        <field name="threshold_value">0.0</field>
+        <field name="comparison_window_days">1</field>
+        <field name="severity">critical</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_duplicate_daily_log" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Duplicate Daily Entry for Flock/Date</field>
+        <field name="rule_code">duplicate_daily_log</field>
+        <field name="threshold_value">1.0</field>
+        <field name="comparison_window_days">1</field>
+        <field name="severity">warning</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_mortality_spike_warn" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Mortality Spike Warning (&gt;= 0.5%)</field>
+        <field name="rule_code">mortality_spike_pct</field>
+        <field name="threshold_value">0.5</field>
+        <field name="comparison_window_days">1</field>
+        <field name="severity">warning</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_mortality_spike_crit" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Mortality Spike Critical (&gt;= 1.5%)</field>
+        <field name="rule_code">mortality_spike_pct</field>
+        <field name="threshold_value">1.5</field>
+        <field name="comparison_window_days">1</field>
+        <field name="severity">critical</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_water_drop_warn" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Water Intake Drop Warning (&gt;= 20% vs 3-day avg)</field>
+        <field name="rule_code">water_drop_pct</field>
+        <field name="threshold_value">20.0</field>
+        <field name="comparison_window_days">3</field>
+        <field name="severity">warning</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_water_drop_crit" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Water Intake Drop Critical (&gt;= 35% vs 3-day avg)</field>
+        <field name="rule_code">water_drop_pct</field>
+        <field name="threshold_value">35.0</field>
+        <field name="comparison_window_days">3</field>
+        <field name="severity">critical</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_feed_drop_warn" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Feed Intake Drop Warning (&gt;= 20% vs 3-day avg)</field>
+        <field name="rule_code">feed_drop_pct</field>
+        <field name="threshold_value">20.0</field>
+        <field name="comparison_window_days">3</field>
+        <field name="severity">warning</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+
+    <record id="alert_rule_missing_key_metric" model="daftar.alert.rule.config">
+        <field name="name">[UNVALIDATED EXAMPLE] Consecutive Missing Key Metrics (&gt;= 2 days)</field>
+        <field name="rule_code">missing_key_metric</field>
+        <field name="threshold_value">2.0</field>
+        <field name="comparison_window_days">2</field>
+        <field name="severity">info</field>
+        <field name="is_unvalidated_example" eval="True"/>
+    </record>
+</odoo>
+

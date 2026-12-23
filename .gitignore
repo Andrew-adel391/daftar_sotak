@@ -1,0 +1,64 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*.json
+*secret*.json
+service-account*.json
+
+# Audio recordings & uploaded media
+recordings/
+eval/audio/
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.opus
+*.webm
+*.aac
+*.flac
+
+# Knowledge base PDFs & raw veterinary documents
+*.pdf
+*.PDF
+kb_docs/
+
+# Database dumps & backups
+*.sql
+!docker/postgres/init-pgvector.sql
+*.dump
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.zip
+pgdata/
+odoo_filestore/
+
+# Python & Odoo caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Local test output & private audio manifests
+test_log.txt
+eval/my_audio_manifest.json

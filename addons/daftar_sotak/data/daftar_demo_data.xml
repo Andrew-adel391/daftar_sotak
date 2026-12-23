@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+        SYNTHETIC DEMO DATA ONLY — CLEARLY LABELLED [DEMO / بيانات تجريبية]
+        Do not use synthetic numbers as clinical baselines.
+    -->
+    <record id="demo_user_farmer_1" model="res.users">
+        <field name="name">[DEMO] الحاج محمود (مربي 1)</field>
+        <field name="login">farmer1@daftar.demo</field>
+        <field name="password">demo1234</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user')), Command.link(ref('daftar_sotak.group_daftar_farmer'))]"/>
+    </record>
+
+    <record id="demo_user_farmer_2" model="res.users">
+        <field name="name">[DEMO] أبو كريم (مربي 2)</field>
+        <field name="login">farmer2@daftar.demo</field>
+        <field name="password">demo1234</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user')), Command.link(ref('daftar_sotak.group_daftar_farmer'))]"/>
+    </record>
+
+    <record id="demo_user_vet_1" model="res.users">
+        <field name="name">[DEMO] د. سارة منصور (طبيبة بيطرية)</field>
+        <field name="login">vet1@daftar.demo</field>
+        <field name="password">demo1234</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user')), Command.link(ref('daftar_sotak.group_daftar_vet'))]"/>
+    </record>
+
+    <record id="demo_farm_1" model="daftar.farm">
+        <field name="name">[DEMO / بيانات تجريبية] مزرعة النور للدواجن</field>
+        <field name="code">DEMO-FARM-01</field>
+        <field name="governorate">الشرقية</field>
+        <field name="owner_id" ref="daftar_sotak.demo_user_farmer_1"/>
+        <field name="vet_ids" eval="[Command.link(ref('daftar_sotak.demo_user_vet_1'))]"/>
+        <field name="bag_weight_kg">50.0</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_farm_2" model="daftar.farm">
+        <field name="name">[DEMO / بيانات تجريبية] مزرعة البركة للدواجن</field>
+        <field name="code">DEMO-FARM-02</field>
+        <field name="governorate">القليوبية</field>
+        <field name="owner_id" ref="daftar_sotak.demo_user_farmer_2"/>
+        <field name="bag_weight_kg">50.0</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_house_1" model="daftar.house">
+        <field name="name">[DEMO] عنبر 1 - البحري</field>
+        <field name="code">H1</field>
+        <field name="farm_id" ref="daftar_sotak.demo_farm_1"/>
+        <field name="capacity">10000</field>
+        <field name="spoken_aliases">عنبر واحد, العنبر البحري, عنبر 1</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_house_2" model="daftar.house">
+        <field name="name">[DEMO] عنبر 2 - القبلي</field>
+        <field name="code">H2</field>
+        <field name="farm_id" ref="daftar_sotak.demo_farm_2"/>
+        <field name="capacity">8000</field>
+        <field name="spoken_aliases">عنبر اتنين, العنبر القبلي, عنبر 2</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_flock_1" model="daftar.flock">
+        <field name="name">[DEMO] دورة شتاء 2026 - عنبر 1</field>
+        <field name="house_id" ref="daftar_sotak.demo_house_1"/>
+        <field name="breed">Cobb 500 (Synthetic)</field>
+        <field name="start_date" eval="(DateTime.today() - relativedelta(days=18)).strftime('%Y-%m-%d')"/>
+        <field name="initial_bird_count">10000</field>
+        <field name="state">active</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_flock_2" model="daftar.flock">
+        <field name="name">[DEMO] دورة شتاء 2026 - عنبر 2</field>
+        <field name="house_id" ref="daftar_sotak.demo_house_2"/>
+        <field name="breed">Ross 308 (Synthetic)</field>
+        <field name="start_date" eval="(DateTime.today() - relativedelta(days=10)).strftime('%Y-%m-%d')"/>
+        <field name="initial_bird_count">8000</field>
+        <field name="state">active</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_log_1" model="daftar.daily.log">
+        <field name="flock_id" ref="daftar_sotak.demo_flock_1"/>
+        <field name="entry_date" eval="(DateTime.today() - relativedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="state">confirmed</field>
+        <field name="entry_source">manual</field>
+        <field name="mortality">12</field>
+        <field name="mortality_provided" eval="True"/>
+        <field name="feed_qty">14</field>
+        <field name="feed_provided" eval="True"/>
+        <field name="feed_unit">bag</field>
+        <field name="water_liters">1350.0</field>
+        <field name="water_provided" eval="True"/>
+        <field name="temperature_c">26.0</field>
+        <field name="temperature_provided" eval="True"/>
+        <field name="notes">[DEMO / بيانات تجريبية] يوم طبيعي</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_kb_doc_global" model="daftar.kb.document">
+        <field name="title">[DEMO / بيانات تجريبية] دليل الأمان الحيوي القياسي</field>
+        <field name="doc_type">biosecurity</field>
+        <field name="scope">global</field>
+        <field name="uploaded_by" ref="daftar_sotak.demo_user_vet_1"/>
+        <field name="is_vet_approved" eval="True"/>
+        <field name="page_count">1</field>
+        <field name="index_status">pending</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_kb_doc_farm1" model="daftar.kb.document">
+        <field name="title">[DEMO / بيانات تجريبية] بروتوكول التطهير - مزرعة النور</field>
+        <field name="doc_type">sop</field>
+        <field name="scope">farm_specific</field>
+        <field name="farm_id" ref="daftar_sotak.demo_farm_1"/>
+        <field name="uploaded_by" ref="daftar_sotak.demo_user_vet_1"/>
+        <field name="is_vet_approved" eval="True"/>
+        <field name="page_count">1</field>
+        <field name="index_status">pending</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_log_2" model="daftar.daily.log">
+        <field name="flock_id" ref="daftar_sotak.demo_flock_1"/>
+        <field name="entry_date" eval="(DateTime.today() - relativedelta(days=1)).strftime('%Y-%m-%d')"/>
+        <field name="state">confirmed</field>
+        <field name="entry_source">voice</field>
+        <field name="mortality">15</field>
+        <field name="mortality_provided" eval="True"/>
+        <field name="feed_qty">14.5</field>
+        <field name="feed_provided" eval="True"/>
+        <field name="feed_unit">bag</field>
+        <field name="water_liters">1380.0</field>
+        <field name="water_provided" eval="True"/>
+        <field name="temperature_c">25.5</field>
+        <field name="temperature_provided" eval="True"/>
+        <field name="transcript_ar">[DEMO / بيانات تجريبية] النهاردة في عنبر واحد النافق خمستاشر والعلف أربعتاشر شيكارة ونص والمية ألف وتلتمية وتمانين لتر والحرارة خمسة وعشرين ونص.</field>
+        <field name="extraction_status">success</field>
+        <field name="notes">[DEMO / بيانات تجريبية] يوم مستقر</field>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+
+    <record id="demo_alert_1" model="daftar.alert">
+        <field name="flock_id" ref="daftar_sotak.demo_flock_1"/>
+        <field name="daily_log_id" ref="daftar_sotak.demo_log_2"/>
+        <field name="rule_code">age_temp_out_of_range</field>
+        <field name="severity">warning</field>
+        <field name="state">open</field>
+        <field name="title_ar">[DEMO / بيانات تجريبية] مثال تنبيه حرارة للمعاينة [حد تجريبي غير معتمد]</field>
+        <field name="details_ar">[DEMO / بيانات تجريبية] هذا تنبيه تجريبي لتوضيح شاشة التنبيهات. يرجى مراجعة البيانات واستشارة الطبيب البيطري المختص.</field>
+        <field name="measured_value">28.5</field>
+        <field name="expected_or_baseline_value">27.0</field>
+        <field name="is_from_unvalidated_rule" eval="True"/>
+        <field name="is_demo_data" eval="True"/>
+    </record>
+</odoo>
+

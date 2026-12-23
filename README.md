@@ -1,114 +1,227 @@
-# دفتر بصوتك | Daftar Sotak
+# Daftar Sotak
 
-**دفتر مزرعة دواجن يبدأ بالصوت ومساعد فرز بيطري** مبني على **Odoo 19 Community + PostgreSQL (`pgvector`) + Google Gemini (`gemini-4-neon` & `gemini-embedding-2`)**.
+**Voice-first poultry farm ledger and veterinary triage assistant** built on **Odoo 19 Community**, **PostgreSQL (`pgvector`)**, and **Google Gemini (`gemini-4-neon` & `gemini-embedding-2`)**.
 
-**Voice-first poultry farm ledger and veterinary triage assistant** built on **Odoo 19 Community + PostgreSQL (`pgvector`) + Google Gemini (`gemini-4-neon` & `gemini-embedding-2`)**.
+![Odoo 19 Community](https://img.shields.io/badge/Odoo-19.0%20Community-714B67?logo=odoo&logoColor=white)
+![PostgreSQL pgvector](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-336791?logo=postgresql&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4%20Neon%20%26%20Embedding%202-4285F4?logo=google&logoColor=white)
+![License: LGPL-3.0](https://img.shields.io/badge/License-LGPL--3.0-blue.svg)
 
-> **تنبيه سلامة غير قابل للتفاوض | Clinical & Safety Disclaimer**
+> **Clinical & Safety Disclaimer**
 >
-> **العربية:** دفتر بصوتك أداة لتسجيل بيانات المزرعة وفرز التنبيهات المبكرة فقط. **لا يحصل المربي أبداً** على تشخيص طبي أو أسماء أدوية أو جرعات علاجية. جميع حدود الحرارة والتنبيهات الافتراضية تحمل علامة **أمثلة تجريبية غير معتمدة** حتى يراجعها ويعتمدها طبيب بيطري مرخّص.
->
-> **English:** Daftar Sotak is a farm logging and triage tool only. Farmers **never** receive diagnoses, medications, treatments, or dosage answers. All default temperature and anomaly thresholds are explicitly marked as **unvalidated examples** until reviewed and approved by a licensed veterinarian.
+> Daftar Sotak is a farm logging and early-triage assistant only. **Farmers never receive medical diagnoses, drug names, treatment plans, or dosage recommendations.** All default temperature and anomaly thresholds shipped with the module are explicitly flagged as **unvalidated examples** until reviewed and approved by a licensed veterinarian.
 
 ---
 
-## نظرة عامة (العربية)
+## Why Daftar Sotak?
 
-يحل **دفتر بصوتك** مشكلة ضياع الدفاتر الورقية وصعوبة التسجيل اليدوي داخل عنابر الدواجن عبر تجربة موبايل عربية (`RTL`) بسيطة:
+Paper notebooks and spreadsheets fail inside poultry houses: logs go missing, numbers are recorded late from memory, and veterinarians arrive on-site without reliable multi-day trends.
 
-1. **تسجيل يومي بالعامية المصرية (`/daftar/voice-entry`)**: يضغط المربي زر الميكروفون ويسجل النافق، العلف (بالشكارة أو الكيلو أو الطن)، المياه، والحرارة. يستخرج `gemini-4-neon` القيم في JSON منظم مع تطبيع أسماء العنابر المنطوقة وتحويل الشكائر تلقائياً إلى كيلوجرامات، وبدون تخمين أي رقم غير مذكور.
-2. **شاشة المراجعة والتأكيد + السجل غير القابل للحذف (`/daftar/entries/<id>/review`)**: لا يُعتمد أي رقم قبل تأكيد المربي. القيم غير المذكورة تبقى فارغة (`*_provided=False`) ولا تتحول أبداً إلى صفر. بعد التأكيد يُمنع حذف السجل وأي تعديل يتطلب كتابة السبب ويُسجّل في سجل التدقيق (`daftar.daily.log.audit`). وفي حال عدم توفر `GEMINI_API_KEY` أو تعطل الشبكة، يُحفظ الصوت وتُفتح الشاشة للإدخال اليدوي فوراً.
-3. **محرك تنبيهات حسابي حتمي (`/daftar/alerts`)**: 7 قواعد غير لغوية تعمل فور التأكيد أو التعديل المدقّق (حرارة العمر، تضارب أعداد الطيور، تكرار السجل، قفزة النافق، هبوط المياه، هبوط العلف، ونقص القياسات الأساسية).
-4. **ملخص ما قبل الزيارة للطبيب البيطري (`/daftar/vet-brief`)**: مخصص للطبيب البيطري ومدير النظام فقط (`403 Forbidden` للمربي). يعرض أرقام قاعدة البيانات المؤكدة، اتجاهات 7/14/30 يوماً، التنبيهات النشطة، وتشغيل تسجيلات المربي الصوتية عبر مسار محمي بالصلاحيات (`/daftar/audio/<attachment_id>`).
-5. **قاعدة معرفة موثّقة بالمستندات (`/daftar/kb`)**: بحث دلالي (`pgvector` + `gemini-embedding-2`) يجيب **فقط** من المستندات المرفوعة ضمن نطاق المستخدم مع ذكر **عنوان المستند ورقم الصفحة** أو الرفض الصريح. استفسارات أرقام الدورات تُوجَّه حصراً لقاعدة البيانات، وأسئلة الأدوية/الجرعات تُرفض للمربي ولا تظهر للطبيب إلا كاقتباس حرفي من مستند معتمد بيطرياً (`is_vet_approved = True`).
-6. **إدارة المزارع وتفاصيل الدورات والصفحات التعريفية**:
-   - `/daftar/farms` — عرض المزارع والعنابر والأسماء المنطوقة وإضافة عنابر جديدة للمربي/الإدارة.
-   - `/daftar/flocks/<id>` — تفاصيل الدورة الكاملة: المؤشرات، التنبيهات، السجل اليومي مع تشغيل الصوت، وسجل التدقيق.
-   - `/daftar/about`، `/daftar/how-it-works`، `/daftar/contact` — صفحات تعريفية عامة باللغة العربية.
+Daftar Sotak replaces paper ledgers with a **mobile-first, right-to-left (RTL) Egyptian Arabic web interface** backed by strict Odoo 19 accounting-grade data integrity:
+
+- **Zero-friction voice capture** designed for poultry house workers speaking colloquial Egyptian Arabic.
+- **Human-in-the-loop confirmation** so AI extraction never writes unverified numbers into official farm records.
+- **Deterministic anomaly detection** computed strictly in Python/SQL—never delegated to an LLM.
+- **Role-isolated veterinary workflows** separating farmer logging from clinician triage and citation-grounded technical references.
 
 ---
 
-## Overview & Delivered Scope (English)
+## Core Capabilities
 
-All three planned milestones (**Part 1**, **Part 2A**, and **Part 2B**) are complete:
+### 1. Voice-First Daily Logging (`/daftar/voice-entry`)
+Farmers tap the microphone button (or upload an audio clip) and report daily mortality, feed (in bags, kg, or tons), water consumption, and house temperature.
+- Uses `gemini-4-neon` to extract structured JSON while normalizing spoken Egyptian Arabic house aliases and converting bags to kilograms automatically.
+- **Never fabricates missing metrics:** unmentioned values stay unset (`*_provided = False`) rather than defaulting to `0`, while explicit zero mortality (e.g., *"no dead birds today"*) is accurately recorded as `0` (`mortality_provided = True`).
+- **Offline / API-outage fallback:** if `GEMINI_API_KEY` is unset or unreachable, the audio recording is still preserved and the review screen opens immediately for manual entry.
 
-| Milestone | Scope Delivered |
+### 2. Review, Confirmation & Immutable Audit Trail (`/daftar/entries/<id>/review`)
+- Every extracted log starts in **Draft** status and highlights missing metrics with targeted follow-up prompts.
+- Once confirmed by the farmer, **deletion is blocked** (`unlink` raises an error).
+- Any post-confirmation edit requires a mandatory reason and writes an immutable before/after record to `daftar.daily.log.audit`.
+
+### 3. Deterministic Alert Engine (`/daftar/alerts`)
+Seven rule-based, non-LLM checks execute automatically upon log confirmation or audited edit:
+1. Age-based temperature out of range
+2. Bird count / live population inconsistency
+3. Duplicate daily log for the same flock and date
+4. Mortality spike vs. rolling baseline
+5. Water consumption drop
+6. Feed intake drop
+7. Missing core daily measurements
+
+### 4. Vet-Only Pre-Visit Brief (`/daftar/vet-brief`)
+- Accessible **only to Veterinarians and Admins** (`403 Forbidden` for Farmers).
+- Aggregates confirmed database KPIs, 7 / 14 / 30-day flock trends, active alerts, and direct playback of farmer voice recordings through an `ir.rule`-protected audio streaming endpoint (`/daftar/audio/<attachment_id>`).
+
+### 5. Grounded Knowledge Base (`/daftar/kb`)
+- Semantic search powered by **PostgreSQL `pgvector`** (native HNSW cosine index) and **`gemini-embedding-2`** over uploaded PDF, DOCX, and TXT documents.
+- **Strict grounding & citations:** answers strictly from documents within the caller's access scope and cites **document title and page number**, or explicitly refuses when no supporting text exists.
+- **Query routing & clinical guardrails:** flock metric questions are routed exclusively to the database; medication/dosage queries are refused for Farmers and surfaced to Veterinarians only as verbatim excerpts from vet-approved documents (`is_vet_approved = True`).
+
+### 6. Farm Directory, Flock History & Public Pages
+- **Farms & Houses (`/daftar/farms`)**: Manage farms, houses, spoken Arabic aliases, and add houses (Farmers/Admins only; `403` for Vets).
+- **Flock Detail (`/daftar/flocks/<id>`)**: Full flock timeline with KPIs, active alerts, daily logs with audio playback, and immutable audit trail.
+- **Public Pages (`/daftar/about`, `/daftar/how-it-works`, `/daftar/contact`)**: Public onboarding, workflow overview, and CSRF-protected contact form.
+
+---
+
+## Architecture & Tech Stack
+
+| Layer | Technology |
 | :--- | :--- |
-| **Part 1 (Core Slice)** | 12 Odoo 19 models, `ir.rule` + `ir.model.access.csv` RBAC (Farmer / Vet / Admin), explicit `*_provided` flags, immutable confirmed logs + audit trail, `gemini-4-neon` Egyptian Arabic voice extractor + manual fallback, 7 deterministic alert rules, mobile RTL UI (`/daftar`, `/login`, `/dashboard`, `/voice-entry`, `/entries/<id>/review`, `/alerts`, `/audio/<id>`), offline/real-audio eval harness, and `test.ps1`. |
-| **Part 2A (Vet Brief & Grounded RAG)** | Vet-only Pre-Visit Brief (`/daftar/vet-brief`, `/daftar/vet-brief/flock/<id>?window=7\|14\|30`) backed strictly by DB metrics + access-checked audio; pgvector Grounded Knowledge Base (`/daftar/kb`) with PDF/DOCX/TXT indexing, page-level citations, DB-vs-RAG query routing, farmer drug/dose refusal, and vet-only verbatim quotes from approved documents. |
-| **Part 2B (Full Web Pages & Docs)** | Farms & Houses directory (`/daftar/farms`, `/daftar/farms/create-house`), Flock Detail with audit trail & audio (`/daftar/flocks/<id>`), Public pages (`/daftar/about`, `/daftar/how-it-works`, `/daftar/contact`), responsive multi-tab mobile navigation, `test_part2b_pages.py`, and full bilingual/operational documentation suite. |
+| **ERP & Web Framework** | Odoo 19 Community (`base`, `mail`, `web`), QWeb mobile RTL templates |
+| **Database & Vector Store** | PostgreSQL 16 + `pgvector` (`vector(1536)` + cosine HNSW index) |
+| **Voice Extraction (LLM)** | Google Gemini (`gemini-4-neon`) via `google-genai` SDK + Pydantic validation |
+| **Embeddings (RAG)** | Google Gemini (`gemini-embedding-2`, 1536 dimensions) + lexical fallback |
+| **Document Parsing** | `pypdf` (PDF), `python-docx` (DOCX), UTF-8 plain text |
+| **Security / RBAC** | 3-tier Odoo `ir.rule` + `ir.model.access.csv` (Farmer, Veterinarian, Admin) |
+| **Containerization & CI** | Docker Compose (`odoo:19.0` + `pgvector/pgvector:pg16`), GitHub Actions, `test.ps1` |
+
+### Repository Layout
+
+```text
+daftar_sotak_repo/
+├── addons/daftar_sotak/
+│   ├── controllers/         # HTTP routes, RBAC enforcement, protected audio streaming
+│   ├── data/                # Default alert rules (unvalidated examples) & labeled demo data
+│   ├── models/              # 12 Odoo models (farms, flocks, daily logs, audit, alerts, vet brief, KB)
+│   ├── security/            # Security groups, record rules (ir.rule), and model ACLs
+│   ├── services/            # Gemini voice extractor, prompt-injection sanitizer, pgvector RAG
+│   ├── static/src/          # Mobile-first RTL CSS & browser MediaRecorder JS
+│   ├── tests/               # 6 Odoo 19 unit & HttpCase integration test modules
+│   └── views/               # Odoo backend views, menus, and QWeb mobile templates
+├── config/odoo.conf         # Odoo runtime configuration
+├── docker/postgres/         # Automatic pgvector extension init script
+├── docs/                    # Architecture, user guide, deployment, demo script, roadmap
+├── eval/                    # Offline text validation & real-audio evaluation harness
+├── .github/workflows/ci.yml # Automated syntax, XML/CSV, eval & Odoo 19 Docker test pipeline
+├── Dockerfile               # Odoo 19 image with Python AI/RAG dependencies
+├── docker-compose.yml       # Local stack (PostgreSQL pgvector + Odoo 19)
+├── requirements.txt         # Python dependencies
+└── test.ps1                 # One-command Windows Docker Desktop test runner
+```
 
 ---
 
-## Web Routes Map | خريطة المسارات
+## Web Routes & Permissions
 
-| Route | Auth / Role | Purpose |
+| Route | Allowed Roles | Description |
 | :--- | :--- | :--- |
-| `/daftar` | Public | Redirects to `/daftar/dashboard` (logged in) or `/daftar/login`. |
-| `/daftar/login`, `/daftar/logout` | Public / User | Session login & logout. |
-| `/daftar/about` | Public | Arabic product overview & clinical safety principles. |
-| `/daftar/how-it-works` | Public | 4-step workflow & role permissions matrix. |
-| `/daftar/contact` | Public | Contact / onboarding inquiry form (with CSRF & non-emergency notice). |
-| `/daftar/dashboard` | User (scoped) | KPIs, pending reviews, active flocks, recent alerts & confirmed logs. |
-| `/daftar/farms` | User (scoped) | Farms & houses directory, spoken Arabic aliases, active flock links. |
-| `/daftar/farms/create-house` | Farmer / Admin | Add house to an owned farm (`403` for Vets). |
-| `/daftar/flocks/<flock_id>` | User (scoped) | Flock KPIs, active alerts, daily logs with audio playback, immutable audit trail. |
-| `/daftar/voice-entry` | User (scoped) | In-browser voice recording, audio upload, transcript or blank manual entry. |
-| `/daftar/entries/<log_id>/review` | User (scoped) | Review extracted values, answer missing-field prompts, confirm or audited edit. |
-| `/daftar/alerts` | User (scoped) | Filter alerts; Vets & Admins can acknowledge/resolve. |
-| `/daftar/audio/<attachment_id>` | User (scoped) | Streams voice audio only if caller can read owning `daftar.daily.log` via `ir.rule`. |
-| `/daftar/vet-brief`, `/daftar/vet-brief/flock/<id>` | **Vet / Admin only** | Deterministic DB KPIs, multi-day trends, active alerts & audio playback (`403` for Farmers). |
-| `/daftar/kb` | User (scoped) | Grounded document Q&A with title + page citations; Vet/Admin upload, approve & reindex. |
+| `/daftar` | Public | Redirects authenticated users to `/daftar/dashboard`, otherwise `/daftar/login`. |
+| `/daftar/login`, `/daftar/logout` | Public / Auth | Session authentication. |
+| `/daftar/about`, `/daftar/how-it-works`, `/daftar/contact` | Public | Product overview, 4-step workflow, role matrix, and onboarding inquiry form. |
+| `/daftar/dashboard` | Farmer, Vet, Admin (scoped) | Flock KPIs, pending draft reviews, active alerts, and confirmed logs. |
+| `/daftar/farms` | Farmer, Vet, Admin (scoped) | Farms, houses, spoken Arabic aliases, and active flock links. |
+| `/daftar/farms/create-house` | **Farmer, Admin** | Create a new house under an owned farm (`403` for Vets). |
+| `/daftar/flocks/<flock_id>` | Farmer, Vet, Admin (scoped) | Flock KPIs, active alerts, daily logs with audio, and audit history. |
+| `/daftar/voice-entry` | Farmer, Vet, Admin (scoped) | Browser voice recording, audio upload, transcript entry, or blank manual form. |
+| `/daftar/entries/<log_id>/review` | Farmer, Vet, Admin (scoped) | Inspect extracted values, answer missing-field prompts, confirm, or submit audited edits. |
+| `/daftar/alerts` | Farmer, Vet, Admin (scoped) | Filter alerts; Vets and Admins can acknowledge and resolve alerts. |
+| `/daftar/audio/<attachment_id>` | Scoped via `ir.rule` | Streams audio only if the caller has read access to the owning `daftar.daily.log`. |
+| `/daftar/vet-brief`, `/daftar/vet-brief/flock/<id>` | **Vet, Admin only** | Confirmed DB KPIs, 7/14/30-day trends, active alerts, and audio playback (`403` for Farmers). |
+| `/daftar/kb` | Farmer, Vet, Admin (scoped) | Citation-grounded document Q&A; Vet/Admin upload, vet-approval, and reindexing. |
 
 ---
 
-## Quick Start (Docker Compose) | التشغيل السريع
+## Quick Start (Docker Compose)
 
-1. Copy the environment template and configure `GEMINI_API_KEY` (optional for offline/manual testing):
-   ```bash
-   cp .env.example .env
-   ```
-2. Build and start PostgreSQL (`pgvector/pgvector:pg16`) and Odoo 19 (`odoo:19.0`):
-   ```bash
-   docker compose up --build -d
-   ```
-3. Initialize the `daftar_sotak` database with clearly labeled synthetic demo data (`[DEMO / بيانات تجريبية]`):
-   ```bash
-   docker compose exec odoo odoo -c /etc/odoo/odoo.conf -d daftar_sotak -i daftar_sotak --with-demo --stop-after-init
-   docker compose restart odoo
-   ```
-4. Open the mobile-first Arabic UI at `http://localhost:8069/daftar/login`:
-   - **Demo Farmer:** `demo_farmer_1` / `demo_farmer_1`
-   - **Demo Veterinarian:** `demo_vet_1` / `demo_vet_1`
+### Prerequisites
+- Docker Engine & Docker Compose v2 (or Docker Desktop on Windows/macOS)
+- *(Optional)* A [Google Gemini API key](https://aistudio.google.com/) for live voice extraction and vector embeddings (the app and full test suite also work offline with manual fallback)
+
+### 1. Configure Environment Variables
+```bash
+cp .env.example .env
+```
+Open `.env` and set `GEMINI_API_KEY` (leave blank for offline/manual testing) along with your preferred database credentials.
+
+### 2. Build and Launch Services
+```bash
+docker compose up --build -d
+```
+
+### 3. Initialize the Database with Demo Data
+```bash
+docker compose exec odoo odoo -c /etc/odoo/odoo.conf \
+  -d daftar_sotak -i daftar_sotak --with-demo --stop-after-init
+docker compose restart odoo
+```
+
+### 4. Log In
+Open **`http://localhost:8069/daftar/login`** in your browser:
+
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| **Demo Farmer** | `demo_farmer_1` | `demo_farmer_1` |
+| **Demo Veterinarian** | `demo_vet_1` | `demo_vet_1` |
+
+*(All demo farms, flocks, and logs are explicitly labeled as synthetic demo data.)*
 
 ---
 
-## Testing & Evaluation | الاختبارات والتقييم
+## Environment Variables
 
-### 1. Full Windows Docker Test Suite (`test.ps1`)
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | *(empty)* | Google Gemini API key. If empty, voice logs fall back to manual entry and KB uses lexical search. |
+| `GEMINI_MODEL` | `gemini-4-neon` | Gemini model used for structured Egyptian Arabic voice extraction. |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-2` | Embedding model used for `pgvector` knowledge-base indexing. |
+| `GEMINI_EMBEDDING_DIM` | `1536` | Vector dimension (`1536` fits within pgvector's 2000-dim HNSW float32 index limit). |
+| `GEMINI_TIMEOUT_SECONDS` | `30` | HTTP timeout for Gemini API requests. |
+| `POSTGRES_DB` | `daftar_sotak` | PostgreSQL database name. |
+| `POSTGRES_USER` | `odoo` | PostgreSQL role name. |
+| `POSTGRES_PASSWORD` | `change_me_strong_db_password` | PostgreSQL password (change before production deployment). |
+| `ODOO_PORT` | `8069` | Host port exposed for Odoo HTTP traffic. |
+
+---
+
+## Testing & Evaluation
+
+### 1. Windows Docker Desktop (Full End-to-End Suite)
 ```powershell
 .\test.ps1
 ```
-Builds the image, starts `pgvector`, recreates a clean `daftar_sotak_test` database, runs static Python/XML checks + offline text eval, executes all Odoo 19 unit & HTTP integration tests (`--test-tags=/daftar_sotak --with-demo`), writes full output to `test_log.txt`, and fails loudly if 0 tests execute or any test fails.
+Builds the Odoo 19 image, starts `pgvector`, recreates a clean `daftar_sotak_test` database, runs Python/XML static checks and offline text evaluation, executes all Odoo 19 unit and HTTP tests (`--test-tags=/daftar_sotak --with-demo`), writes full logs to `test_log.txt`, and fails loudly if zero tests execute or any test fails.
 
-### 2. Evaluation Harness (`eval/run_audio_eval.py`)
-- **Offline text & post-processing validation (reported separately; NEVER counted as real audio accuracy):**
+### 2. Linux / macOS Docker Test Run
+```bash
+docker compose build odoo
+docker compose up -d db
+docker compose run --rm -e GEMINI_API_KEY="" odoo odoo \
+  -c /etc/odoo/odoo.conf --db_host=db --db_port=5432 \
+  -d daftar_sotak_test -i daftar_sotak --with-demo \
+  --test-tags=/daftar_sotak --stop-after-init --log-level=test
+```
+
+### 3. Voice Extraction Evaluation Harness (`eval/run_audio_eval.py`)
+- **Offline text & sanitization suite** (validates deterministic parsing, prompt-injection scrubbing, and negative-value rejection—reported separately and never counted as real audio accuracy):
   ```bash
   python3 eval/run_audio_eval.py --offline
   ```
-- **Real audio accuracy evaluation (requires `GEMINI_API_KEY` + your real recordings manifest):**
+- **Real audio accuracy evaluation** (requires `GEMINI_API_KEY` and a local manifest of real recordings):
   ```bash
   cp eval/audio_manifest.example.json eval/my_audio_manifest.json
   python3 eval/run_audio_eval.py --audio-manifest eval/my_audio_manifest.json
   ```
 
+### 4. Continuous Integration (GitHub Actions)
+`.github/workflows/ci.yml` automatically runs two jobs on every push and pull request:
+1. **`static-checks`** — Python bytecode compilation, XML/CSV validation, and offline evaluation harness.
+2. **`odoo-tests`** — Full Docker image build against `odoo:19.0` + `pgvector/pgvector:pg16` service container running the complete `/daftar_sotak` Odoo 19 test suite.
+
 ---
 
-## Documentation | الوثائق
+## Documentation
 
 - [Architecture & Data Model (`docs/architecture.md`)](docs/architecture.md)
 - [User Guide — Farmer, Vet & Admin (`docs/user_guide.md`)](docs/user_guide.md)
 - [Deployment & Production Guide (`docs/deployment_guide.md`)](docs/deployment_guide.md)
 - [3-Minute Live Demo Script (`docs/demo_script_3min.md`)](docs/demo_script_3min.md)
-- [Roadmap & Honest Status (`docs/roadmap.md`)](docs/roadmap.md)
+- [Roadmap & Delivery Status (`docs/roadmap.md`)](docs/roadmap.md)
 - [Part 1 Checklist (`docs/stage1_checklist.md`)](docs/stage1_checklist.md)
+
+---
+
+## License
+
+This project is licensed under the **GNU Lesser General Public License v3.0 (LGPL-3.0)** — see the [`LICENSE`](LICENSE) file for details.

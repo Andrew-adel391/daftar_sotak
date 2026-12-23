@@ -79,5 +79,5 @@ jobs:
             --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
             --test-tags=/daftar_sotak \
             --stop-after-init \
-            --log-level=test | tee odoo_ci.log
-          grep -qE "0 failed, 0 error\(s\) of [1-9][0-9]* tests|Starting Test" odoo_ci.log
+            --log-level=test 2>&1 | tee odoo_ci.log
+          grep -qE "0 failed, 0 error\(s\) of [1-9][0-9]* tests" odoo_ci.log

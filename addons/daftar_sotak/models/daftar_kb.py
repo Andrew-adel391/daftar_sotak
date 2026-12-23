@@ -370,7 +370,7 @@ class DaftarKbDocument(models.Model):
             if vec_sim is not None:
                 # Combine cosine similarity + lexical signal for robust Arabic/English retrieval
                 combined = (0.70 * vec_sim) + (0.30 * lex)
-                min_ok = (vec_sim >= 0.45) or (lex >= 0.20)
+                min_ok = (vec_sim >= 0.45) or (lex >= 0.35)
             else:
                 combined = lex
                 min_ok = lex >= 0.18
@@ -432,6 +432,7 @@ class DaftarKbDocument(models.Model):
             )
 
         # RULE 3: Vet/Admin drug/dose queries -> ONLY verbatim quotes from vet-approved documents.
+        # RULE 3: Vet/Admin drug/dose queries -> ONLY verbatim quotes from vet-approved documents.
         elif role in ("vet", "admin") and is_drug_q:
             chunks = self._retrieve_scoped_chunks(
                 q_clean,
@@ -440,6 +441,8 @@ class DaftarKbDocument(models.Model):
                 top_k=3,
                 embed_fn=embed_fn,
             )
+            chunks = [c for c in chunks if kb_rag.is_drug_or_dose_query(c["content"])]
+
             if not chunks:
                 source_type = "safety_refusal"
                 safety_refusal = True

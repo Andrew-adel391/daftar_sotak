@@ -57,7 +57,8 @@ jobs:
         run: docker build -t daftar-sotak-test:latest .
       - name: Run Odoo 19 install + daftar_sotak test suite
         run: |
-          set -o pipefail
+          set -uo pipefail
+          ODOO_LOG=odoo_ci.log
           docker run --rm --network host \
             -v "$PWD/addons:/mnt/extra-addons" \
             -e HOST=127.0.0.1 \
@@ -79,5 +80,15 @@ jobs:
             --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
             --test-tags=/daftar_sotak \
             --stop-after-init \
-            --log-level=test | tee odoo_ci.log
-          grep -qE "0 failed, 0 error\(s\) of [1-9][0-9]* tests|Starting Test" odoo_ci.log
+            --log-level=test 2>&1 | tee "$ODOO_LOG"
+
+          ODOO_STATUS=${PIPESTATUS[0]}
+          if [ "$ODOO_STATUS" -ne 0 ]; then
+            echo "::error::Odoo exited with status $ODOO_STATUS"
+            exit "$ODOO_STATUS"
+          fi
+
+          if ! grep -qE "0 failed, 0 error\(s\) of [1-9][0-9]* tests" "$ODOO_LOG"; then
+            echo "::error::Odoo did not produce a successful test summary"
+            exit 1
+          fi
